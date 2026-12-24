@@ -75,7 +75,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   font-family:var(--bn-font);}
 /* পেছনে হালকা লোগো জলছাপ */
 .report-inner::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:110mm;height:110mm;
-  max-width:80%;max-height:80%;background:url("logo.png") center/contain no-repeat;opacity:.07;pointer-events:none;z-index:-1;}
+  max-width:80%;max-height:80%;background:url("logo.png") center/contain no-repeat;opacity:.14;pointer-events:none;z-index:-1;}
 
 .ms-header{position:relative;text-align:center;min-height:104px;padding:0 112px;}
 .ms-logo{position:absolute;left:4px;top:2px;width:92px;height:92px;object-fit:contain;}
