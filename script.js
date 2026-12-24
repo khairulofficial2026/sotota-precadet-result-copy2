@@ -453,7 +453,7 @@ function buildReportCardHTML(row){
         </tr>
         <tr><th>Model</th><th>Semester</th></tr>
         ${subjectRows}
-        <tr class="nt-total"><td>Total Exam Marks</td><td>${s.totalMax}</td><td colspan="2">${s.totalObtained}</td><td></td><td></td><td>${gradeFromGPA(s.gpa)}</td><td></td></tr>
+        <tr class="nt-total"><td>Total Exam Marks</td><td>${s.totalMax}</td><td colspan="2">${s.totalObtained}</td><td></td><td></td><td></td><td></td></tr>
       </table>
       <div class="nt-bottom">
         <table class="nt-status">
