@@ -442,7 +442,7 @@ function buildReportCardHTML(row){
         <table>
           <tr><td>Exam</td><td>:</td><td><b>Third Semester</b></td></tr>
           <tr><td>Year Session</td><td>:</td><td><b>${session}</b></td></tr>
-          <tr><td>Merit Position</td><td>:</td><td><b>${rank ? rank + (rank===1?"st":rank===2?"nd":rank===3?"rd":"th") : "-"}</b></td></tr>
+          <tr><td>Merit Position</td><td>:</td><td><b class="merit-oval">${rank ? rank + (rank===1?"st":rank===2?"nd":rank===3?"rd":"th") : "-"}</b></td></tr>
         </table>
       </div>
       <table class="nt-marks">
@@ -638,7 +638,7 @@ function adminPrintAll(){
   adminStatusMsg.innerHTML = isBn() ? `${toBnDigits(rows.length)} টি মার্কশিট তৈরি হয়েছে — প্রিন্ট ডায়ালগ খুলছে...` : `${toBnDigits(rows.length)} mark sheets created — opening print dialog...`;
   window._lastAdminRows = rows;
   adminPrintArea.innerHTML = rows.map(r => `<div class="print-page">${buildReportCardHTML(r)}</div>`).join("");
-  const mode = document.querySelector('input[name="adminPrintMode"]:checked');
+  const mode = document.querySelector('input[name="adminPrintMode"]:checked'); document.body.classList.toggle('landscape', mode && mode.value==='landscape');
   adminPrintArea.classList.toggle("grayscale-print", !!mode && mode.value === "bw");
   fitReportsToA4(adminPrintArea);
   setTimeout(() => window.print(), 300);

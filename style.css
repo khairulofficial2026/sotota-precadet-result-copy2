@@ -315,3 +315,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .nt-academic{font-weight:900 !important}
 .nt-exam{text-decoration:none !important;border-bottom:none !important}
 @media print{.nt-outer{font-size:17px}.nt-marks{font-size:16px}}
+.merit-oval{color:#0b3dff;border:2px solid #0b3dff;border-radius:50%/60%;padding:2px 14px;display:inline-block}
+@media print{body.landscape .print-page{width:297mm;height:210mm}body.landscape .nt-outer{transform:scale(.62);transform-origin:top left}}
+@media print{body.landscape{width:297mm}body.landscape .print-page{width:148mm;float:left;page-break-inside:avoid}body.landscape @page{size:A4 landscape}}
