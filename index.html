@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সততা প্রি ক্যাডেট স্কুল | ফলাফল পোর্টাল</title>
+<link rel="preload" href="SolaimanLipi.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css?v=78">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+<button id="langToggleBtn" class="lang-toggle no-print" type="button">English</button>
+
+  <!-- ============ পেইজ ১: সার্চ পেইজ ============ -->
+  <div id="searchPage" class="page active">
+
+    <header class="hero no-print">
+      <div class="hero-cap">
+        <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+          <path d="M32 10 6 22l26 11 26-11z" fill="#F4B740"/>
+          <path d="M16 27v13c0 4.4 7.2 9 16 9s16-4.6 16-9V27" stroke="#F4B740" stroke-width="3" fill="none"/>
+          <circle cx="58" cy="23" r="2.2" fill="#F4B740"/>
+          <path d="M58 23v9" stroke="#F4B740" stroke-width="2"/>
+        </svg>
+      </div>
+      <h1 id="heroTitle">সততা প্রি-ক্যাডেট স্কুল</h1>
+      <p id="heroAddr">নলিন বাজার, গোপালপুর, টাঙ্গাইল</p>
+      <p id="heroSub">পরীক্ষা - ফলাফল প্রকাশনা পোর্টাল</p>
+    </header>
+
+    <div class="ticker no-print">
+      <span class="ticker-badge" id="tickerBadge">📢 নোটিশঃ</span>
+      <div class="ticker-track">
+        <span id="tickerText">📢 সততা প্রি-ক্যাডেট স্কুলের ৩য় সেমিস্টার পরীক্ষার ফলাফল প্রকাশিত হয়েছে। 🎓🚧 সততা প্রি-ক্যাডেট স্কুলে ২০২৭ শিক্ষাবর্ষে ভর্তি চলছে! আমাদের ওয়েবসাইটটি বর্তমানে টেস্টিং ও উন্নয়নের পর্যায়ে রয়েছে। ভর্তি সংক্রান্ত যেকোনো তথ্যের জন্য সরাসরি বিদ্যালয়ে যোগাযোগ করুন। ধন্যবাদ।</span>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <section class="card search-card no-print">
+        <div class="card-title" id="searchTitle"><span class="star">★</span> ফলাফল অনুসন্ধান করুন</div>
+
+        <label class="field-label" for="classSelect" id="classLabel">শ্রেণী নির্বাচন করুন</label>
+        <select id="classSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+
+        <label class="field-label" for="rollInput" id="rollLabel">রোল নম্বর</label>
+        <input id="rollInput" class="input" type="number" inputmode="numeric" placeholder="যেমনঃ ২" />
+
+        <button id="searchBtn" class="btn-primary"><span class="icon">🔍</span> ফলাফল দেখুন</button>
+        <p id="statusMsg" class="status-msg"></p>
+        <p id="publishNote" class="publish-note hidden"></p>
+
+        <button id="viewRoutineBtn" class="btn-secondary"><span class="icon">📅</span> পরীক্ষার রুটিন দেখুন</button>
+      </section>
+    </main>
+
+    <footer class="footer no-print">
+      <p id="footerText">© ২০২৬ সততা প্রি-ক্যাডেট স্কুল — সকল অধিকার সংরক্ষিত</p>
+    </footer>
+
+    <div class="no-print" style="text-align:center;padding:10px;font-size:14px;color:#666;">
+      <p><span id="devByText">তৈরি করেছেন</span> <a href="https://khairulislamjuseb.vercel.app/" target="_blank" style="color:#007bff;text-decoration:none;font-weight:bold;">[Signature]</a></p>
+    </div>
+  </div>
+
+  <!-- ============ পেইজ ২: মার্কশিট (একক শিক্ষার্থী) ============ -->
+  <div id="resultPage" class="page">
+    <main class="wrap wrap-report">
+      <button id="backBtn" class="btn-back no-print">← আবার খুঁজুন</button>
+      <section class="card result-card">
+        <div id="verifyBanner" class="verify-banner no-print hidden"></div>
+        <div id="reportContainer"></div>
+        <div class="result-actions no-print">
+          <button id="downloadBtn" class="btn-primary">⬇️ ডাউনলোড করুন (পিডিএফ)</button>
+          <button id="printBtn" class="btn-secondary">🖨️ প্রিন্ট করুন</button>
+        </div>
+        <p id="downloadStatus" class="status-msg no-print"></p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ পেইজ ৩: পরীক্ষার রুটিন ============ -->
+  <div id="routinePage" class="page">
+    <main class="wrap wrap-report">
+      <button id="routineBackBtn" class="btn-back no-print">← মূল পেইজে ফিরে যান</button>
+      <section class="card result-card">
+        <div id="routineContainer"></div>
+        <div class="result-actions no-print">
+          <button id="routinePrintBtn" class="btn-secondary">🖨️ প্রিন্ট করুন</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ পেইজ ৪: এডমিন প্যানেল (URL-এর শেষে #admin) ============ -->
+  <div id="adminPage" class="page">
+    <main class="wrap">
+      <button id="adminBackBtn" class="btn-back no-print">← মূল পেইজে ফিরে যান</button>
+
+      <section id="adminLogin" class="card search-card no-print">
+        <div class="card-title" id="adminLoginTitle">🔒 এডমিন লগইন</div>
+        <label class="field-label" for="adminPassword" id="adminPassLabel">পাসওয়ার্ড দিন</label>
+        <input id="adminPassword" class="input" type="password" placeholder="পাসওয়ার্ড" />
+        <button id="adminLoginBtn" class="btn-primary"><span class="icon">🔑</span> প্রবেশ করুন</button>
+        <p id="adminLoginMsg" class="status-msg"></p>
+      </section>
+
+      <section id="adminControls" class="card search-card no-print hidden">
+        <div class="card-title" id="adminPrintTitle">🖨️ সব মার্কশিট প্রিন্ট করুন</div>
+        <label class="field-label" for="adminClassSelect" id="adminClassLabel">শ্রেণী নির্বাচন করুন</label>
+        <select id="adminClassSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+
+        <div class="print-mode-choice">
+          <label><input type="radio" name="adminPrintMode" value="color" checked> <span id="modeColorText">রঙিন</span></label>
+          <label><input type="radio" name="adminPrintMode" value="bw"> <span id="modeBwText">সাদা-কালো</span></label>
+        </div>
+
+        <button id="adminPrintBtn" class="btn-primary"><span class="icon">🖨️</span> মার্কশিট তৈরি করুন</button>
+        <button id="adminSearchBtn" class="btn-secondary"><span class="icon">🔍</span> একজনের রেজাল্ট দেখুন (প্রিভিউ)</button>
+        <p id="adminStatusMsg" class="status-msg"></p>
+      </section>
+
+      <div id="adminPrintArea"></div>
+    </main>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="config.js?v=78"></script>
+<script src="script.js?v=78"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+<div class="no-print" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;gap:8px"><a href="#admin" style="background:#16955a;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Admin</a><a href="https://sototaprecadet.vercel.app" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Public Site</a></div>
+</body>
+</html>
