@@ -459,10 +459,8 @@ function buildReportCardHTML(row){
         <table class="nt-status">
           <tr><th>Result Status</th><th>${passed ? "Passed" : "Failed"}</th></tr>
           <tr><td>Merit Position</td><td>${rank || "-"}</td></tr>
-          <tr><td>GPA</td><td>${s.avgGPA.toFixed(2)}</td></tr>
-          ${s.failCount ? `<tr><td>Failed Subject</td><td>${s.failCount}</td></tr>` : ""}
-          <tr><td>Total Present</td><td>${present}</td></tr>
-          <tr><td>Total Absent</td><td>${absent}</td></tr>
+          <tr><td>GPA (Out of 5)</td><td>${s.avgGPA.toFixed(2)}</td></tr>
+          <tr><td>Failed Subject</td><td>${s.failCount}</td></tr>
         </table>
         <div class="nt-behavior">
           <table>
