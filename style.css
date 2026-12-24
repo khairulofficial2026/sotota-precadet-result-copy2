@@ -321,3 +321,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .nt-academic{text-decoration:none !important;border-bottom:2px solid #000;display:inline-block;padding-bottom:2px}
 @media print{body.landscape .print-page{width:49% !important;height:195mm !important;float:left;overflow:hidden;page-break-after:auto}body.landscape .nt-outer{transform:scale(.68);transform-origin:top left;width:145%}}
 @media print{body.landscape .print-page{width:148mm !important;height:200mm !important;float:left;overflow:hidden}body.landscape .nt-outer{transform:none !important;width:100% !important}}
+.nt-academic{display:block !important;border-bottom:none !important}
+.nt-academic span{border-bottom:2px solid #000;padding-bottom:2px}
+.nt-logo{margin-top:16px !important}

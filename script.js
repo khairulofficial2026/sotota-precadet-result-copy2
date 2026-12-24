@@ -429,7 +429,7 @@ function buildReportCardHTML(row){
         </div>
         <table class="nt-grade"><tr><th>Range</th><th>Grade</th><th>GPA</th></tr>${gradeRows}</table>
       </div>
-      <div class="nt-academic">ACADEMIC RESULT</div>
+      <div class="nt-academic"><span>ACADEMIC RESULT</span></div>
       <div class="nt-info">
         <table>
           ${serial ? `<tr><td colspan="3" class="nt-sl">SL No: ${serial}</td></tr>` : ""}
