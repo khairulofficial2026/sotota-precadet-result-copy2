@@ -456,12 +456,15 @@ function buildReportCardHTML(row){
         <tr class="nt-total"><td>Total Exam Marks</td><td>${s.totalMax}</td><td colspan="2">${s.totalObtained}</td><td></td><td></td><td></td><td></td></tr>
       </table>
       <div class="nt-bottom">
+        <div class="nt-left">
         <table class="nt-status">
           <tr><th>Result Status</th><th>${passed ? "Passed" : "Failed"}</th></tr>
           <tr><td>Merit Position</td><td>${rank || "-"}</td></tr>
           <tr><td>GPA (Out of 5)</td><td>${s.avgGPA.toFixed(2)}</td></tr>
           <tr><td>Total Present</td><td>${present}</td></tr>
         </table>
+          <p class="nt-comments"><b>Comments:</b> ${passed ? "Keep up the good work and continue to improve." : "Needs more effort to do better in the next examination."}</p>
+        </div>
         <div class="nt-behavior">
           <table>
             <tr><th colspan="3">More and Behavior Evaluation</th></tr>
@@ -469,7 +472,6 @@ function buildReportCardHTML(row){
             <tr><td>Good</td><td class="nt-tick">${s.avgGPA >= 3.5 && s.avgGPA < 4.5 && passed ? "✓" : ""}</td></tr>
             <tr><td>Average</td><td class="nt-tick">${s.avgGPA >= 2 && s.avgGPA < 3.5 && passed ? "✓" : ""}</td></tr>
           </table>
-          <p><b>Comments:</b> ${passed ? "Keep up the good work and continue to improve." : "Needs more effort to do better in the next examination."}</p>
         </div>
         <div class="nt-qrbox">
           <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=${encodeURIComponent(qrText)}" alt="QR">

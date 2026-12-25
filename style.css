@@ -325,3 +325,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .nt-academic span{border-bottom:2px solid #000;padding-bottom:2px}
 .nt-logo{margin-top:16px !important}
 .merit-oval{border:none !important;padding:0 !important}
+
+.nt-left{display:flex;flex-direction:column}
+.nt-comments{margin-top:10px;font-size:14px;max-width:230px;line-height:1.35}
