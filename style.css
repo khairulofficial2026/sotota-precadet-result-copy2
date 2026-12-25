@@ -409,3 +409,8 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-fill{font-size:18px}
 .testi-sign{margin-top:9mm}
 .testi-body{font-size:25px}.testi-short{flex:0 0 17mm}
+.testi-sign{margin-top:4mm}
+.testi-sign{position:absolute;left:15mm;right:15mm;bottom:10mm;margin-top:0}
+.testi-wm-text{position:absolute;inset:-10mm;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-18deg);opacity:.07;pointer-events:none;z-index:0}
+.testi-wm-text span{font-size:15px;font-weight:bold;letter-spacing:1px;margin:7mm 9mm;white-space:nowrap;color:#274b9f}
+.testi-wm-text{opacity:.05}
