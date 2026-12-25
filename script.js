@@ -682,7 +682,7 @@ function buildTestimonialHTML(r,serial){
     <div class="testi-wm-text">${"<span>SOTOTA Pre-Cadet School</span>".repeat(90)}</div>
     <div class="testi-cert-head">
       <img class="testi-logo" src="logo.png" alt="">
-      <div class="testi-govt"><p>Government of the People's Republic of Bangladesh</p><p>Ministry of Primary and Mass Education</p><p>Directorate of Primary Education</p></div>
+      <div class="testi-govt"></div>
       <table class="testi-grade-table"><tr><th>Marks</th><th>Grade</th><th>Learning Level</th></tr><tr><td>80% - 100%</td><td>A</td><td>Excellent</td></tr><tr><td>60% - 79%</td><td>B</td><td>Good</td></tr><tr><td>40% - 59%</td><td>C</td><td>Satisfactory</td></tr><tr><td>Below 40%</td><td>D</td><td>Needs Improvement</td></tr></table>
     </div>
     <h2 class="testi-school">Sotota Pre Cadet School</h2>
