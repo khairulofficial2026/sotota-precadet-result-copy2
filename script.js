@@ -481,7 +481,7 @@ function buildReportCardHTML(row){
       </div>
       <div class="nt-sign">
         <div><span>Class Teacher Signature</span></div>
-        <div><span>Principal Signature</span></div>
+        <div class="nt-principal"><img class="nt-principal-sign" src="sign-principal.png" alt=""><span>Principal Signature</span></div>
       </div>
     </div>
   </div>
