@@ -444,3 +444,9 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-seal-label{color:#777}
 .testi-principal{text-align:center;position:relative}
 .testi-principal img{position:absolute;left:12mm;bottom:16mm;width:28mm}
+.testi-school{color:#274b9f}
+.testi-address,.testi-established{color:#2e9e4f}
+.testi-body{font-family:"Great Vibes","Brush Script MT",cursive;font-size:27px;line-height:1.55}
+.testi-fill{font-family:"Times New Roman",Times,serif;font-size:18px}
+.testi-school{font-family:"Playfair Display","Times New Roman",serif;font-weight:700}
+.testi-address,.testi-established{font-family:"Times New Roman",Times,serif}
