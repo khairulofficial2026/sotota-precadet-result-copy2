@@ -690,7 +690,7 @@ function buildTestimonialHTML(r,serial){
       <p>${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
       <p>I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
     </div>
-    <div class="testi-seal"><img src="logo.png" alt=""></div><div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br><small>Mobile: 01718-813251</small></div></div>
+    <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br><small>Mobile: 01718-813251</small></div></div>
   </div></div></div>`;
 }
 function printTestimonials(all){
