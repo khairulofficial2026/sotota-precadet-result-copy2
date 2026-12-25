@@ -271,7 +271,7 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .nt-sign{display:flex;justify-content:space-between;margin-top:56px;font-weight:bold;font-size:15px}
 .nt-sign span{border-top:2px solid #000;padding-top:4px}
 .nt-sign>div{position:relative}
-.nt-principal-sign{position:absolute;right:0;bottom:18px;width:300px;height:80px;object-fit:contain;pointer-events:none}
+.nt-principal-sign{position:absolute;right:0;bottom:18px;width:120px;height:auto;pointer-events:none}
 .nt-footer{margin-top:14px}
 
 .nt-sl{color:#9aa3ad;font-size:11px;padding-bottom:6px !important}
