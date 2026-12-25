@@ -331,11 +331,3 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .nt-left{display:flex;flex-direction:column}
 .nt-comments{margin-top:10px;font-size:14px;max-width:230px;line-height:1.35}
 
-@page classfive{size:7.5in 9.5in;margin:0.25in}
-@media print{
-.report-outer.class-five-print{page:classfive;width:7in !important}
-.report-outer.class-five-print .report-inner{width:calc(7in / var(--fit, 1))}
-.print-page:has(>.class-five-print){page:classfive;width:7in !important;height:9in !important;float:none !important}
-body.landscape .print-page:has(>.class-five-print){width:7in !important;height:9in !important;float:none !important}
-body.landscape .class-five-print .nt-outer{transform:none !important;width:100% !important}
-}
