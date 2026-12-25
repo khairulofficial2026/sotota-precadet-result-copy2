@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>সততা প্রি ক্যাডেট স্কুল | ফলাফল পোর্টাল</title>
 <link rel="preload" href="SolaimanLipi.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=99">
+<link rel="stylesheet" href="style.css?v=100">
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 </head>
 <body>
 <button id="langToggleBtn" class="lang-toggle no-print" type="button">English</button>
@@ -119,6 +120,26 @@
         <button id="adminPrintBtn" class="btn-primary"><span class="icon">🖨️</span> মার্কশিট তৈরি করুন</button>
         <button id="adminSearchBtn" class="btn-secondary"><span class="icon">🔍</span> একজনের রেজাল্ট দেখুন (প্রিভিউ)</button>
         <p id="adminStatusMsg" class="status-msg"></p>
+        <hr style="margin:22px 0">
+        <div class="card-title">🎓 Class 5 Testimonial</div>
+        <label class="field-label" for="testiStudent">শিক্ষার্থী (শুধু ক্লাস ফাইভ)</label>
+        <select id="testiStudent" class="input"><option value="">লোড হচ্ছে...</option></select>
+        <label class="field-label" for="testiSerial">Serial No</label>
+        <input id="testiSerial" class="input" value="00001">
+        <label class="field-label" for="testiDate">Date</label>
+        <input id="testiDate" class="input" placeholder="26/12/2026">
+        <label class="field-label" for="testiFather">Father's Name</label>
+        <input id="testiFather" class="input" placeholder="MD. ...">
+        <label class="field-label" for="testiMother">Mother's Name</label>
+        <input id="testiMother" class="input" placeholder="MST ...">
+        <label class="field-label" for="testiDob">Date of Birth</label>
+        <input id="testiDob" class="input" placeholder="04/06/2013">
+        <label class="field-label" for="testiYear">Academic Year</label>
+        <input id="testiYear" class="input" value="2026">
+        <label class="field-label" for="testiPronoun">He / She</label>
+        <select id="testiPronoun" class="input"><option value="He">He</option><option value="She">She</option></select>
+        <button id="testiPrintBtn" class="btn-primary">🎓 Testimonial তৈরি করুন</button>
+        <button id="testiPrintAllBtn" class="btn-secondary">সবার Testimonial তৈরি করুন</button>
       </section>
 
       <div id="adminPrintArea"></div>
@@ -128,8 +149,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=99"></script>
-<script src="script.js?v=99"></script>
+<script src="config.js?v=100"></script>
+<script src="script.js?v=100"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 <div class="no-print" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;gap:8px"><a href="#admin" style="background:#16955a;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Admin</a><a href="https://sototaprecadet.vercel.app" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Public Site</a></div>
 </body>

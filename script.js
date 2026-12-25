@@ -553,7 +553,7 @@ async function loadData(){
   calculateMeritForAllClasses();
   setTimeout(handleVerifyLink, 0); // QR স্ক্যান করে আসলে সরাসরি মার্কশিট দেখাবে
   populateClasses(classSelect);
-  populateClasses(adminClassSelect, true);
+  populateClasses(adminClassSelect, true); fillTestimonialStudents();
 }
 
 function populateClasses(sel, withAll){
@@ -646,6 +646,66 @@ function adminPrintAll(){
   setTimeout(() => window.print(), 300);
 }
 
+
+// ============ Class 5 Testimonial (Admin only) ============
+function classFiveRows(){ return allRows.filter(r=>/ফাইভ|Cadet-5|CADET-5/i.test(r["class"]||"")); }
+function fillTestimonialStudents(){
+  const sel=$("testiStudent"); if(!sel) return;
+  const rows=classFiveRows();
+  sel.innerHTML=rows.map((r,i)=>`<option value="${i}">Roll ${r["roll"]} - ${(r["name"]||"").split("(")[0].trim()}</option>`).join("");
+  const d=new Date(); $("testiDate").value=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  testiPrefill();
+}
+function testiPrefill(){
+  const rows=classFiveRows(); const r=rows[Number($("testiStudent").value||0)]; if(!r) return;
+  $("testiFather").value=(r["father's name"]||r["father"]||"").toUpperCase();
+  $("testiMother").value=(r["mother's name"]||r["mother"]||"").toUpperCase();
+  $("testiDob").value=(r["dob"]&&r["dob"]!=="N/A")?r["dob"]:"";
+}
+function dobWords(dob){
+  const m=String(dob||"").match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/); if(!m) return "";
+  const days=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen","Twenty","Twenty One","Twenty Two","Twenty Three","Twenty Four","Twenty Five","Twenty Six","Twenty Seven","Twenty Eight","Twenty Nine","Thirty","Thirty One"];
+  const months=["","January","February","March","April","May","June","July","August","September","October","November","December"];
+  const y=m[3], yw=["Two Thousand","Two Thousand and One","Two Thousand and Two","Two Thousand and Three","Two Thousand and Four","Two Thousand and Five","Two Thousand and Six","Two Thousand and Seven","Two Thousand and Eight","Two Thousand and Nine","Two Thousand and Ten","Two Thousand and Eleven","Two Thousand and Twelve","Two Thousand and Thirteen","Two Thousand and Fourteen","Two Thousand and Fifteen","Two Thousand and Sixteen","Two Thousand and Seventeen","Two Thousand and Eighteen","Two Thousand and Nineteen","Two Thousand and Twenty"];
+  return `(${days[Number(m[1])]} ${months[Number(m[2])]} ${yw[Number(y)-2000]||y})`;
+}
+function buildTestimonialHTML(r,serial){
+  const name=(r["name"]||"").split("(")[0].trim().toUpperCase();
+  const father=($("testiFather").value||"").trim().toUpperCase();
+  const mother=($("testiMother").value||"").trim().toUpperCase();
+  const dob=$("testiDob").value.trim();
+  const pron=$("testiPronoun").value, poss=pron==="He"?"His":"Her", obj=pron==="He"?"him":"her";
+  const s=computeStudent(r); const gpa=s.avgGPA||0;
+  const grade=gpa>=5?"A+":gpa>=4?"A":gpa>=3?"B":gpa>=2?"C":"F";
+  return `<div class="testimonial-page"><div class="testi-border"><div class="testi-inner">
+    <img class="testi-watermark" src="logo.png" alt="">
+    <div class="testi-top"><div class="testi-serial">Serial No: <b>${serial}</b></div><div class="testi-date">Date: <span>${$("testiDate").value}</span></div></div>
+    <div class="testi-head"><img class="testi-logo" src="logo.png" alt=""><div><h2>SOTOTA Pre-Cadet School</h2><p class="testi-addr">Nolin Bazar, Hemnagar, Gopalpur, Tangail</p><p class="testi-est">Established: 2020</p></div></div>
+    <div class="testi-pill">TESTIMONIAL</div>
+    <div class="testi-body">
+      <p>This is to certify that <span class="testi-fill testi-name">${name}</span></p>
+      <p>Father <span class="testi-fill">${father}</span> Mother <span class="testi-fill">${mother}</span></p>
+      <p>Date of birth <span class="testi-fill testi-dob">${dob} ${dobWords(dob)}</span></p>
+      <p>${pron} studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. ${poss} class roll was <span class="testi-fill testi-short">${r["roll"]||""}</span></p>
+      <p>${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
+      <p>I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
+    </div>
+    <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br><small>Mobile: 01718-813251</small></div></div>
+  </div></div></div>`;
+}
+function printTestimonials(all){
+  const rows=classFiveRows(); if(!rows.length){adminStatusMsg.textContent="ক্লাস ফাইভের শিক্ষার্থী পাওয়া যায়নি";return;}
+  document.body.classList.remove('landscape');
+  if(all){
+    let serial=Number($("testiSerial").value||1);
+    adminPrintArea.innerHTML=rows.map(r=>buildTestimonialHTML(r,String(serial++).padStart(5,"0"))).join("");
+  }else{
+    const r=rows[Number($("testiStudent").value||0)];
+    adminPrintArea.innerHTML=buildTestimonialHTML(r,$("testiSerial").value||"00001");
+  }
+  setTimeout(()=>window.print(),300);
+}
+
 // ============ PDF ডাউনলোড ============
 async function downloadCurrentReportPDF(){
   if(!currentRow) return;
@@ -736,6 +796,9 @@ adminBackBtn.addEventListener("click", () => { history.replaceState(null, "", lo
 adminLoginBtn.addEventListener("click", adminLoginCheck);
 adminPassword.addEventListener("keydown", e => { if(e.key === "Enter") adminLoginCheck(); });
 adminPrintBtn.addEventListener("click", adminPrintAll);
+$("testiStudent").addEventListener("change", testiPrefill);
+$("testiPrintBtn").addEventListener("click", ()=>printTestimonials(false));
+$("testiPrintAllBtn").addEventListener("click", ()=>printTestimonials(true));
 $("adminSearchBtn").addEventListener("click", () => {
   history.replaceState(null, "", location.pathname);
   goToPage("searchPage");
@@ -793,7 +856,7 @@ function applyLanguage(){
   if(allRows.length){
     const v1 = classSelect.value, v2 = adminClassSelect.value;
     populateClasses(classSelect);
-    populateClasses(adminClassSelect, true);
+    populateClasses(adminClassSelect, true); fillTestimonialStudents();
     classSelect.value = v1; adminClassSelect.value = v2;
   }
   // খোলা মার্কশিট / রুটিন নতুন ভাষায় আবার তৈরি
