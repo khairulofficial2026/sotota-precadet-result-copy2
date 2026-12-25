@@ -379,3 +379,17 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-watermark{width:72mm;opacity:.10;top:58%}
 .testi-pill{background:#b18f45}
 .testi-addr,.testi-est{color:#3d9b4f}
+.testimonial-page{height:209mm;padding:4mm}
+.testi-border{padding:6mm 13mm}
+.testi-head h2{font-size:36px}
+.testi-logo{width:22mm;height:22mm}
+.testi-pill{margin:3mm auto;padding:2mm 0;font-size:21px}
+.testi-body{font-size:25px;line-height:1.5;margin-top:2mm}
+.testi-body p{margin:2mm 0;gap:2.5mm}
+.testi-fill{font-size:17px}
+.testi-short{flex-basis:20mm}
+.testi-watermark{width:58mm;opacity:.09}
+.testi-sign{margin-top:7mm}
+.testi-seal{width:24mm;height:24mm;right:0;bottom:0}
+.testi-seal img{width:17mm;height:17mm}
+.testi-principal img{width:28mm;bottom:11mm}
