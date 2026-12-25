@@ -416,3 +416,31 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-wm-text{opacity:.05}
 .testi-wm-text{opacity:.13}
 .testi-wm-text span{font-size:13px;margin:4mm 5mm}
+
+/* Primary certificate exact design v107 */
+.testimonial-page{height:209mm;padding:3mm;background:#fff;font-family:"Times New Roman",Times,serif}
+.testi-border{height:100%;box-sizing:border-box;border:14px solid #b18f45;outline:3px solid #8a6d2f;outline-offset:-20px;background:#fffaf0;padding:6mm 12mm;position:relative;overflow:hidden}
+.testi-border:before{content:"";position:absolute;inset:2mm;border:2px solid #c9a959;pointer-events:none}
+.testi-wm-text{opacity:.10;transform:rotate(0)}
+.testi-wm-text span{font-size:11px;margin:3mm 4mm;color:#8a6d2f}
+.testi-cert-head{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.testi-cert-head .testi-logo{width:24mm;height:24mm;object-fit:contain}
+.testi-govt{text-align:center;font-size:15px;line-height:1.35}
+.testi-govt p{margin:0}
+.testi-grade-table{border-collapse:collapse;font-size:11px;background:rgba(255,255,255,.65)}
+.testi-grade-table th,.testi-grade-table td{border:1px solid #8a6d2f;padding:1px 5px;text-align:center}
+.testi-school{text-align:center;font-size:38px;margin:1mm 0 0;color:#222;position:relative;z-index:1}
+.testi-address,.testi-established{text-align:center;margin:0;font-size:16px;position:relative;z-index:1}
+.testi-meta{display:flex;justify-content:space-between;margin-top:3mm;font-size:16px;position:relative;z-index:1}
+.testi-box{border:1px solid #8a6d2f;border-radius:4px;padding:1px 10px;background:#fff}
+.testi-pill{width:82mm;margin:3mm auto;background:#8a6420;letter-spacing:4px;font-size:22px}
+.testi-body{font-family:"Times New Roman",Times,serif;font-size:19px;line-height:1.65;position:relative;z-index:1}
+.testi-body p{display:flex;align-items:baseline;gap:3mm;white-space:nowrap;margin:2.5mm 0}
+.testi-fill{font-size:18px;flex:1;text-align:center}
+.testi-short{flex:0 0 22mm}
+.testi-wish{justify-content:center;font-weight:bold}
+.testi-sign{position:absolute;left:12mm;right:12mm;bottom:8mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:15px;z-index:1}
+.testi-sign span{display:block;border-top:1px dotted #555;width:52mm;margin-bottom:2mm}
+.testi-seal-label{color:#777}
+.testi-principal{text-align:center;position:relative}
+.testi-principal img{position:absolute;left:12mm;bottom:16mm;width:28mm}

@@ -677,20 +677,28 @@ function buildTestimonialHTML(r,serial){
   const pron=$("testiPronoun").value, poss=pron==="He"?"His":"Her", obj=pron==="He"?"him":"her";
   const s=computeStudent(r); const gpa=s.avgGPA||0;
   const grade=gpa>=5?"A+":gpa>=4?"A":gpa>=3?"B":gpa>=2?"C":"F";
+  const dparts=($("testiDate").value||"").split("/");
   return `<div class="testimonial-page"><div class="testi-border"><div class="testi-inner">
-    <div class="testi-wm-text"><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span><span>SOTOTA Pre-Cadet School</span></div>
-    <div class="testi-top"><div class="testi-serial">Serial No: <b>${serial}</b></div><div class="testi-date">Date: <span>${$("testiDate").value}</span></div></div>
-    <div class="testi-head"><div><h2>SOTOTA Pre-Cadet School</h2><p class="testi-addr">Nolin Bazar, Hemnagar, Gopalpur, Tangail</p><p class="testi-est">Established: 2020</p></div><img class="testi-logo" src="logo.png" alt=""></div>
+    <div class="testi-wm-text">${"<span>SOTOTA Pre-Cadet School</span>".repeat(90)}</div>
+    <div class="testi-cert-head">
+      <img class="testi-logo" src="logo.png" alt="">
+      <div class="testi-govt"><p>Government of the People's Republic of Bangladesh</p><p>Ministry of Primary and Mass Education</p><p>Directorate of Primary Education</p></div>
+      <table class="testi-grade-table"><tr><th>Marks</th><th>Grade</th><th>Learning Level</th></tr><tr><td>80% - 100%</td><td>A</td><td>Excellent</td></tr><tr><td>60% - 79%</td><td>B</td><td>Good</td></tr><tr><td>40% - 59%</td><td>C</td><td>Satisfactory</td></tr><tr><td>Below 40%</td><td>D</td><td>Needs Improvement</td></tr></table>
+    </div>
+    <h2 class="testi-school">Sotota Pre Cadet School</h2>
+    <p class="testi-address">Nolin Bazar, Hemnagar, Gopalpur, Tangail</p>
+    <p class="testi-established">Established: 2020</p>
+    <div class="testi-meta"><div>Serial No: <span class="testi-box">${serial}</span></div><div>Date: <span class="testi-box">${dparts[0]||""}</span> <span class="testi-box">${dparts[1]||""}</span> <span class="testi-box">${dparts[2]||""}</span></div></div>
     <div class="testi-pill">TESTIMONIAL</div>
     <div class="testi-body">
-      <p>This is to certify that <span class="testi-fill testi-name">${name}</span></p>
-      <p>Father <span class="testi-fill">${father}</span> Mother <span class="testi-fill">${mother}</span></p>
-      <p>Date of birth <span class="testi-fill testi-dob">${dob} ${dobWords(dob)}</span></p>
+      <p>This is to certify that, Name: <span class="testi-fill">${name}</span>,</p>
+      <p>Father: <span class="testi-fill">${father}</span>, Mother: <span class="testi-fill">${mother}</span>,</p>
       <p>${pron} studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. ${poss} class roll was <span class="testi-fill testi-short">${r["roll"]||""}</span></p>
       <p>${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
-      <p>I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
+      <p>Date of birth: <span class="testi-fill">${dob} ${dobWords(dob)}</span></p>
+      <p class="testi-wish">I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
     </div>
-    <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br><small>Mobile: 01718-813251</small></div></div>
+    <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-seal-label">Seal</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br>Sotota Pre Cadet School<br><small>Mobile: 01718-813251</small></div></div>
   </div></div></div>`;
 }
 function printTestimonials(all){
