@@ -331,3 +331,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .nt-left{display:flex;flex-direction:column}
 .nt-comments{margin-top:10px;font-size:14px;max-width:230px;line-height:1.35}
 
+
+.nt-title h2{white-space:nowrap;font-size:30px}
+.nt-exam{white-space:nowrap}
