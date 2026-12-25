@@ -414,3 +414,5 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-wm-text{position:absolute;inset:-10mm;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-18deg);opacity:.07;pointer-events:none;z-index:0}
 .testi-wm-text span{font-size:15px;font-weight:bold;letter-spacing:1px;margin:7mm 9mm;white-space:nowrap;color:#274b9f}
 .testi-wm-text{opacity:.05}
+.testi-wm-text{opacity:.13}
+.testi-wm-text span{font-size:13px;margin:4mm 5mm}
