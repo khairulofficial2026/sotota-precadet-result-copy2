@@ -415,12 +415,13 @@ function buildReportCardHTML(row){
   const attItem = s.items.find(it => it.key === "__attendance");
   const present = attItem ? attItem.sem : "-";
   const absent = attItem ? (100 - attItem.sem) : "-";
+  const isClassFive = /ফাইভ|Cadet-5|CADET-5/i.test(row["class"] || "");
   const classEn = (row["class"] || "").replace("ক্যাডেট ফাইভ", "Cadet-5").replace("CADET-", "Cadet-");
   const nameEn = (row["name"] || "-").split("(")[0].trim();
   const qrText = ["Sotota Pre Cadet School","Name: " + nameEn,"Class: " + classEn + " Roll: " + (row["roll"]||"-"),"Total: " + s.totalObtained + "/" + s.totalMax,"GPA: " + s.avgGPA.toFixed(2),"Merit: " + (rank || "-")].join("\n");
 
   return `
-  <div class="report-outer nt-outer">
+  <div class="report-outer nt-outer${isClassFive ? " class-five-print" : ""}">
     <div class="report-inner nt-inner">
       <div class="nt-head">
         <img class="nt-profile" src="logo.png" alt="">
@@ -504,12 +505,15 @@ function fitReportsToA4(root){
     // প্রিন্টে inner-এর প্রস্থ 198mm/fit হয়, তাই প্রস্থ বদলালে উচ্চতাও বদলায়।
     // কয়েকবার মেপে fit ঠিক করা হয় যাতে মার্কশিট পুরো A4 জুড়ে থাকে,
     // নিচে জায়গাও না বাঁচে, আবার অন্য পেইজেও না যায়।
-    let fit = Math.min(1.5, Math.max(0.45, A4_CONTENT_PX / natural));
+    const isFive = outer.classList.contains("class-five-print");
+    const targetPx = isFive ? 228.6 * 96 / 25.4 : A4_CONTENT_PX;
+    const widthMm = isFive ? 177.8 : 198;
+    let fit = Math.min(1.5, Math.max(0.45, targetPx / natural));
     for(let i = 0; i < 4; i++){
-      inner.style.width = (198 / fit) + "mm";
+      inner.style.width = (widthMm / fit) + "mm";
       const rendered = inner.scrollHeight * fit;
       if(!rendered) break;
-      const next = Math.min(1.5, Math.max(0.45, fit * (A4_CONTENT_PX * 0.995) / rendered));
+      const next = Math.min(1.5, Math.max(0.45, fit * (targetPx * 0.995) / rendered));
       if(Math.abs(next - fit) < 0.002){ fit = next; break; }
       fit = next;
     }
