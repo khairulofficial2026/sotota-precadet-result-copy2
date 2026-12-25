@@ -359,3 +359,23 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-principal img{position:absolute;right:8mm;bottom:14mm;width:34mm}
 @page testimonial{size:A4 landscape;margin:0}
 @media print{.testimonial-page{page:testimonial;margin:0;page-break-after:always;break-after:page}.testimonial-page:last-child{page-break-after:auto;break-after:auto}}
+
+/* Testimonial exact-photo layout */
+.testimonial-page{padding:5mm}
+.testi-border{border:12px solid #e9cd7d;outline:4px solid #b3a06a;outline-offset:-20px;padding:8mm 16mm}
+.testi-top{justify-content:flex-start;gap:28mm}
+.testi-head{justify-content:center;margin-left:38mm}
+.testi-head h2{font-size:42px;color:#2b4c9b}
+.testi-logo{width:27mm;height:27mm}
+.testi-pill{width:72mm;border-radius:4px;background:#b9974f}
+.testi-body{font-size:31px;line-height:1.7;margin-top:4mm}
+.testi-body p{display:flex;align-items:baseline;gap:4mm;white-space:nowrap}
+.testi-fill{flex:1;text-align:center}
+.testi-short{flex:0 0 28mm}
+.testi-sign{margin-top:16mm}
+.testi-seal{position:absolute;right:-4mm;bottom:-2mm;width:30mm;height:30mm;border:2px solid #2e9e6b;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.75}
+.testi-seal img{width:22mm;height:22mm;object-fit:contain}
+.testi-border{border:16px solid #e6c56f;outline:5px solid #a79a63;outline-offset:-24px;background:#fffdf4}
+.testi-watermark{width:72mm;opacity:.10;top:58%}
+.testi-pill{background:#b18f45}
+.testi-addr,.testi-est{color:#3d9b4f}

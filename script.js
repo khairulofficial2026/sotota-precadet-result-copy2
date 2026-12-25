@@ -680,7 +680,7 @@ function buildTestimonialHTML(r,serial){
   return `<div class="testimonial-page"><div class="testi-border"><div class="testi-inner">
     <img class="testi-watermark" src="logo.png" alt="">
     <div class="testi-top"><div class="testi-serial">Serial No: <b>${serial}</b></div><div class="testi-date">Date: <span>${$("testiDate").value}</span></div></div>
-    <div class="testi-head"><img class="testi-logo" src="logo.png" alt=""><div><h2>SOTOTA Pre-Cadet School</h2><p class="testi-addr">Nolin Bazar, Hemnagar, Gopalpur, Tangail</p><p class="testi-est">Established: 2020</p></div></div>
+    <div class="testi-head"><div><h2>SOTOTA Pre-Cadet School</h2><p class="testi-addr">Nolin Bazar, Hemnagar, Gopalpur, Tangail</p><p class="testi-est">Established: 2020</p></div><img class="testi-logo" src="logo.png" alt=""></div>
     <div class="testi-pill">TESTIMONIAL</div>
     <div class="testi-body">
       <p>This is to certify that <span class="testi-fill testi-name">${name}</span></p>
@@ -690,7 +690,7 @@ function buildTestimonialHTML(r,serial){
       <p>${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
       <p>I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
     </div>
-    <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br><small>Mobile: 01718-813251</small></div></div>
+    <div class="testi-seal"><img src="logo.png" alt=""></div><div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br><small>Mobile: 01718-813251</small></div></div>
   </div></div></div>`;
 }
 function printTestimonials(all){
