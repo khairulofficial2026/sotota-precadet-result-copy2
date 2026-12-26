@@ -683,7 +683,7 @@ function buildTestimonialHTML(r,serial){
     <div class="testi-cert-head">
       <img class="testi-logo" src="logo.png" alt="">
       <div class="testi-govt"></div>
-      <table class="testi-grade-table"><tr><th>Marks</th><th>Grade</th><th>Learning Level</th></tr><tr><td>80% - 100%</td><td>A</td><td>Excellent</td></tr><tr><td>60% - 79%</td><td>B</td><td>Good</td></tr><tr><td>40% - 59%</td><td>C</td><td>Satisfactory</td></tr><tr><td>Below 40%</td><td>D</td><td>Needs Improvement</td></tr></table>
+      <table class="testi-grade-table"><tr><th>Range</th><th>Letter Grade</th><th>GPA</th></tr><tr><td>80-100</td><td>A+</td><td>5.0</td></tr><tr><td>60-79</td><td>A</td><td>4.0</td></tr><tr><td>40-59</td><td>B</td><td>3.0</td></tr><tr><td>33-39</td><td>C</td><td>2.0</td></tr><tr><td>0-32</td><td>F</td><td>0.0</td></tr></table>
     </div>
     <h2 class="testi-school">Sotota Pre Cadet School</h2>
     <p class="testi-address">Nolin Bazar, Hemnagar, Gopalpur, Tangail</p>
