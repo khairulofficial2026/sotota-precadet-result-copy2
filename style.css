@@ -461,3 +461,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-grade-table th,.testi-grade-table td{padding:0 4px}
 .testi-school{margin-top:-8mm}
 .testi-wm-text span{font-size:13px;margin:3mm 4mm}
+.testimonial-page{background:#fdf6dc}
+.testi-wm-text{opacity:.22}
+.testi-wm-text span{color:#c9a45c;font-size:14px;margin:2.5mm 3mm;font-family:"Hind Siliguri",sans-serif}
