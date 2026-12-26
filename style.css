@@ -495,3 +495,4 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-body p{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 .testi-fill{flex:1;border-bottom:2px dotted #555;text-align:center;padding:0 8px}
 .testi-short{flex:none;min-width:60px}
+.testi-body p:last-child{margin-top:6mm}
