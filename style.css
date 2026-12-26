@@ -485,3 +485,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-sign{bottom:1mm}
 .testi-body{font-size:21px;line-height:1.5}
 .testi-fill{font-size:15px;white-space:nowrap}
+.testi-body{font-size:23px}
+.testi-fill{font-size:16px}
+.testi-logo-wrap{margin-top:-6mm}
