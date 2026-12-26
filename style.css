@@ -468,3 +468,10 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-wm-text span{font-size:12px;margin:1.8mm 2.5mm;font-family:"Times New Roman",Times,serif}
 .testi-logo-wrap{text-align:center;margin:1mm 0 -2mm}
 .testi-logo-wrap .testi-logo{width:20mm;height:20mm;object-fit:contain}
+.testi-school{margin-top:-12mm;font-size:34px}
+.testi-logo-wrap{margin:0}
+.testi-logo-wrap .testi-logo{width:16mm;height:16mm}
+.testi-pill{margin:1mm auto;padding:1.5mm 0;font-size:19px}
+.testi-body{font-size:23px;line-height:1.55}
+.testi-sign{bottom:5mm}
+.testi-principal img{bottom:19mm;width:30mm}
