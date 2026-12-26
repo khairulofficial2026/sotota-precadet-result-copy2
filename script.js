@@ -679,7 +679,7 @@ function buildTestimonialHTML(r,serial){
   const grade=gpa>=5?"A+":gpa>=4?"A":gpa>=3?"B":gpa>=2?"C":"F";
   const dparts=($("testiDate").value||"").split("/");
   return `<div class="testimonial-page"><div class="testi-border"><div class="testi-inner">
-    <div class="testi-wm-text">${"<span>Sotota Pre Cadet School</span>".repeat(90)}</div>
+    <div class="testi-wm-text">${"<span>Sotota Pre Cadet School</span>".repeat(240)}</div>
     <div class="testi-cert-head">
       
       <div class="testi-govt"></div>
@@ -709,7 +709,7 @@ function printTestimonials(all){
     adminPrintArea.innerHTML=rows.map(r=>buildTestimonialHTML(r,String(serial++).padStart(5,"0"))).join("");
   }else{
     const r=rows[Number($("testiStudent").value||0)];
-    adminPrintArea.innerHTML=buildTestimonialHTML(r,$("testiSerial").value||"00001");
+    adminPrintArea.innerHTML=buildTestimonialHTML(r,$("testiSerial").value||"2601");
   }
   setTimeout(()=>window.print(),300);
 }
