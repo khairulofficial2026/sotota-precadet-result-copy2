@@ -450,3 +450,5 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-fill{font-family:"Times New Roman",Times,serif;font-size:18px}
 .testi-school{font-family:"Playfair Display","Times New Roman",serif;font-weight:700}
 .testi-address,.testi-established{font-family:"Times New Roman",Times,serif}
+.testi-wm-text{transform:rotate(-24deg);opacity:.12;inset:-22mm}
+.testi-wm-text span{font-size:10px;margin:2mm 3mm}
