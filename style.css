@@ -478,3 +478,6 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-logo-wrap .testi-logo{width:22mm;height:22mm}
 .testi-school{margin-top:-14mm}
 .testi-logo-wrap{margin-top:-4mm}
+.testi-sign{bottom:2mm}
+.testi-principal img{bottom:15mm}
+.testi-sign span{margin-bottom:5mm}
