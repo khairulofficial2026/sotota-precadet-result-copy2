@@ -670,7 +670,7 @@ function dobWords(dob){
   return `(${days[Number(m[1])]} ${months[Number(m[2])]} ${yw[Number(y)-2000]||y})`;
 }
 function buildTestimonialHTML(r,serial){
-  const name=(r["name"]||"").split("(")[0].trim().toUpperCase();
+  const name=(r["name"]||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
   const father=($("testiFather").value||"").trim().toUpperCase();
   const mother=($("testiMother").value||"").trim().toUpperCase();
   const dob=$("testiDob").value.trim();
