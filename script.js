@@ -671,8 +671,8 @@ function dobWords(dob){
 }
 function buildTestimonialHTML(r,serial){
   const name=(r["name"]||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
-  const father=($("testiFather").value||"").trim().toUpperCase();
-  const mother=($("testiMother").value||"").trim().toUpperCase();
+  const father=($("testiFather").value||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
+  const mother=($("testiMother").value||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
   const dob=$("testiDob").value.trim();
   const pron=$("testiPronoun").value, poss=pron==="He"?"His":"Her", obj=pron==="He"?"him":"her";
   const s=computeStudent(r); const gpa=s.avgGPA||0;
