@@ -490,3 +490,5 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .testi-logo-wrap{margin-top:-6mm}
 .testi-body{line-height:1.9;text-align:left}
 .testi-body p{margin:0 0 2mm}
+.testi-body{font-size:25px}
+.testi-fill{flex:none;padding:0 4px}
