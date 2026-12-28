@@ -553,7 +553,7 @@ async function loadData(){
   calculateMeritForAllClasses();
   setTimeout(handleVerifyLink, 0); // QR স্ক্যান করে আসলে সরাসরি মার্কশিট দেখাবে
   populateClasses(classSelect);
-  populateClasses(adminClassSelect, true); fillTestimonialStudents();
+  populateClasses(adminClassSelect, true); fillTestimonialStudents(); if(typeof masterInit === "function") masterInit();
 }
 
 function populateClasses(sel, withAll){
@@ -571,7 +571,8 @@ function isAdminSession(){
   try{ return sessionStorage.getItem("sotota_admin") === "1"; }catch(e){ return false; }
 }
 function resultsOpen(){
-  const published = typeof RESULT_PUBLISHED === "undefined" ? true : RESULT_PUBLISHED;
+  let published = typeof RESULT_PUBLISHED === "undefined" ? true : RESULT_PUBLISHED;
+  try{ const ov = localStorage.getItem("sotota_result_override"); if(ov === "on") published = true; if(ov === "off") published = false; }catch(e){}
   return published || isAdminSession();
 }
 function notPublishedMsg(){
@@ -579,7 +580,8 @@ function notPublishedMsg(){
     ? RESULT_NOT_PUBLISHED_MSG : (isBn() ? "⏳ ফলাফল এখনো প্রকাশিত হয়নি। প্রকাশের পর এখানে দেখতে পারবেন।" : "⏳ The result has not been published yet. You can view it here after publication.");
 }
 function showPublishState(){
-  const published = typeof RESULT_PUBLISHED === "undefined" ? true : RESULT_PUBLISHED;
+  let published = typeof RESULT_PUBLISHED === "undefined" ? true : RESULT_PUBLISHED;
+  try{ const ov = localStorage.getItem("sotota_result_override"); if(ov === "on") published = true; if(ov === "off") published = false; }catch(e){}
   const note = $("publishNote");
   if(!note) return;
   if(published){ note.classList.add("hidden"); return; }
@@ -816,7 +818,7 @@ if(isAdminSession()){ adminLogin.classList.add("hidden"); adminControls.classLis
 showPublishState();
 
 // গোপন এডমিন এন্ট্রি: URL-এর শেষে #admin
-function checkSecretAdminEntry(){ if(location.hash === "#admin") goToPage("adminPage"); }
+function checkSecretAdminEntry(){ if(location.hash === "#admin") goToPage("adminPage"); else if(location.hash === "#master"){ goToPage("masterPage"); if(isAdminSession() && typeof masterInit === "function") masterInit(); } }
 window.addEventListener("hashchange", checkSecretAdminEntry);
 checkSecretAdminEntry();
 
@@ -885,3 +887,151 @@ if(langToggleBtn) langToggleBtn.addEventListener("click", () => {
 applyLanguage();
 
 loadData();
+
+// ============ Master Admin (#master) ============
+const masterPhotos = {}; // "class|roll" -> dataURL
+function escHtml(v){ return String(v||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function englishOnly(v){ return String(v||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim(); }
+function masterRowsFor(cls){ return cls === "__all__" ? allRows : allRows.filter(r => norm(r["class"]) === norm(cls)); }
+function resultOverride(){ try{ return localStorage.getItem("sotota_result_override"); }catch(e){ return null; } }
+function masterPublishText(){
+  const cfg = typeof RESULT_PUBLISHED === "undefined" ? true : RESULT_PUBLISHED;
+  const ov = resultOverride();
+  const el = $("masterPublishState"); if(!el) return;
+  el.textContent = "Config (সবার জন্য): " + (cfg ? "ON" : "OFF") + " | এই ডিভাইসে override: " + (ov === "on" ? "ON" : ov === "off" ? "OFF" : "নাই (config অনুযায়ী)");
+}
+function masterSummaryRender(){
+  const box = $("masterSummary"); if(!box || !allRows.length) return;
+  const classes = [...new Set(allRows.map(r => r["class"]).filter(Boolean))];
+  box.innerHTML = classes.map(cls => {
+    const rows = masterRowsFor(cls);
+    let gpa5 = 0, fail = 0, top = null;
+    rows.forEach(r => { const s = computeStudent(r); if(!s.noMarks && s.avgGPA >= 5) gpa5++; if(s.failCount > 0) fail++;
+      if(!s.noMarks && (!top || s.avgGPA > top.s.avgGPA || (s.avgGPA === top.s.avgGPA && s.totalObtained > top.s.totalObtained))) top = { r, s }; });
+    return `<div class="master-sum-card"><b>${escHtml(classDisplay(cls))}</b><br>মোট ${rows.length} জন · GPA 5.00: ${gpa5} জন · ফেল: ${fail} জন<br>১ম: ${top ? escHtml(englishOnly(top.r["name"])) + " (" + top.s.totalObtained + ")" : "-"}</div>`;
+  }).join("");
+}
+function masterFillStudents(){
+  const cls = $("masterClassSelect").value;
+  const rows = masterRowsFor(cls);
+  $("masterStudentSelect").innerHTML = rows.map((r,i) => `<option value="${i}">Roll ${escHtml(r["roll"])} - ${escHtml(englishOnly(r["name"]))}</option>`).join("");
+}
+function masterOfficeRender(){
+  const cls = $("masterClassSelect").value;
+  const rows = masterRowsFor(cls).slice().sort((a,b) => (parseInt(a["roll"])||999) - (parseInt(b["roll"])||999));
+  const body = rows.map(r => { const s = computeStudent(r);
+    const mi = studentMeritData[norm(r["class"])] ? studentMeritData[norm(r["class"])][r["roll"]] : null;
+    return `<tr><td>${escHtml(classDisplay(r["class"]))}</td><td>${escHtml(r["roll"])}</td><td>${escHtml(r["name"])}</td><td>${s.noMarks ? "-" : s.totalObtained}</td><td>${s.noMarks ? "-" : s.avgGPA.toFixed(2)}</td><td>${mi && mi.rank ? mi.rank : "-"}</td><td>${s.noMarks ? "নম্বর নাই" : (s.failCount ? "ফেল " + s.failCount + " বিষয়ে" : "পাস")}</td></tr>`; }).join("");
+  return `<div class="office-copy"><h2>Sotota Pre-Cadet School — Office Copy</h2><p>${cls === "__all__" ? "All Classes" : escHtml(classDisplay(cls))} · মোট ${rows.length} জন</p><div class="table-scroll"><table class="office-table"><thead><tr><th>Class</th><th>Roll</th><th>Name</th><th>Total</th><th>GPA</th><th>Merit</th><th>Result</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+function masterPrintHTML(html, landscape){
+  document.body.classList.toggle("landscape", !!landscape);
+  $("masterPrintArea").innerHTML = html;
+  fitReportsToA4($("masterPrintArea"));
+  setTimeout(() => window.print(), 300);
+}
+// ---- ID Card ----
+function idClassLabel(cls){ const m = {"play":"Play","nursery":"Nursery","cadet-1":"Cadet-1","cadet-2":"Cadet-2","cadet-3":"Cadet-3","cadet-4":"Cadet-4","cadet-5":"Cadet-5"}; return m[norm(cls)] || englishOnly(cls) || cls; }
+function idRows(){ return masterRowsFor($("idClassSelect").value); }
+function idCurrentRow(){ return idRows()[Number($("idStudentSelect").value || 0)] || null; }
+function buildIdCardHTML(r, vals){
+  const photo = masterPhotos[norm(r["class"]) + "|" + r["roll"]] || "";
+  const v = vals || {};
+  const name = (v.name || englishOnly(r["name"])).toUpperCase();
+  const father = v.father !== undefined ? v.father : englishOnly(r["father's name"] || r["father"] || "");
+  const mother = v.mother !== undefined ? v.mother : englishOnly(r["mother's name"] || r["mother"] || "");
+  const dob = v.dob !== undefined ? v.dob : ((r["dob"] && r["dob"] !== "N/A") ? r["dob"] : "");
+  const address = v.address || "";
+  const mobile = v.mobile || "";
+  const session = v.session || $("idSession").value || "2027";
+  return `<div class="id-card">
+    <div class="id-head"><div class="id-school">SOTOTA PRE-CADET SCHOOL</div><div class="id-addr">Nolin Bazar, Gopalpur, Tangail</div></div>
+    <div class="id-strip"><span>Session: ${escHtml(session)}</span><span>Mobile: 01718-813251</span></div>
+    <div class="id-photo-wrap"><div class="id-curve"></div><div class="id-photo">${photo ? `<img src="${photo}" alt="">` : `<span class="id-photo-empty">PHOTO</span>`}</div><img class="id-logo" src="logo-transparent.png" alt=""></div>
+    <div class="id-class">Class: ${escHtml(idClassLabel(r["class"]))} &nbsp;|&nbsp; Roll: ${escHtml(r["roll"])}</div>
+    <div class="id-name">${escHtml(name)}</div>
+    <div class="id-details">
+      <div><span>Father's Name</span><b>- ${escHtml(father)}</b></div>
+      <div><span>Mother's Name</span><b>- ${escHtml(mother)}</b></div>
+      <div><span>Date of Birth</span><b>- ${escHtml(dob)}</b></div>
+      <div><span>Address</span><b>- ${escHtml(address)}</b></div>
+      <div><span>Mobile</span><b>- ${escHtml(mobile)}</b></div>
+    </div>
+    <div class="id-foot"><div class="id-sign"><img src="sign-principal.png" alt=""><span>PRINCIPAL</span></div><div class="id-foot-bar"></div></div>
+  </div>`;
+}
+function idFormVals(){ return { name:$("idName").value, father:$("idFather").value, mother:$("idMother").value, dob:$("idDob").value, address:$("idAddress").value, mobile:$("idMobile").value, session:$("idSession").value }; }
+function idPreviewRender(){ const r = idCurrentRow(); $("idPreview").innerHTML = r ? buildIdCardHTML(r, idFormVals()) : ""; }
+function idFillStudents(){
+  const rows = idRows();
+  $("idStudentSelect").innerHTML = rows.map((r,i) => `<option value="${i}">Roll ${escHtml(r["roll"])} - ${escHtml(englishOnly(r["name"]))}</option>`).join("");
+  idPrefill();
+}
+function idPrefill(){
+  const r = idCurrentRow(); if(!r){ idPreviewRender(); return; }
+  $("idName").value = englishOnly(r["name"]).toUpperCase();
+  $("idFather").value = englishOnly(r["father's name"] || r["father"] || "");
+  $("idMother").value = englishOnly(r["mother's name"] || r["mother"] || "");
+  $("idDob").value = (r["dob"] && r["dob"] !== "N/A") ? r["dob"] : "";
+  idPreviewRender();
+}
+function masterInit(){
+  if(!allRows.length) return;
+  populateClasses($("masterClassSelect"), true);
+  populateClasses($("idClassSelect"), false);
+  masterSummaryRender(); masterFillStudents(); idFillStudents(); masterPublishText();
+  const rows = classFiveRows();
+  $("masterTestiStudent").innerHTML = rows.map((r,i) => `<option value="${i}">Roll ${escHtml(r["roll"])} - ${escHtml(englishOnly(r["name"]))}</option>`).join("");
+}
+function masterLoginCheck(){
+  if($("masterPassword").value.trim() === ADMIN_PASSWORD){
+    $("masterLogin").classList.add("hidden");
+    $("masterControls").classList.remove("hidden");
+    $("masterLoginMsg").textContent = "";
+    try{ sessionStorage.setItem("sotota_admin", "1"); }catch(e){}
+    masterInit(); showPublishState();
+  } else $("masterLoginMsg").textContent = "Wrong password / ভুল পাসওয়ার্ড";
+}
+$("masterBackBtn").addEventListener("click", () => { history.replaceState(null, "", location.pathname); goToPage("searchPage"); });
+$("masterLoginBtn").addEventListener("click", masterLoginCheck);
+$("masterPassword").addEventListener("keydown", e => { if(e.key === "Enter") masterLoginCheck(); });
+$("masterClassSelect").addEventListener("change", masterFillStudents);
+$("masterOfficeBtn").addEventListener("click", () => { $("masterOfficeArea").innerHTML = masterOfficeRender(); });
+$("masterOfficePrintBtn").addEventListener("click", () => masterPrintHTML(masterOfficeRender(), true));
+$("masterMarkSingleBtn").addEventListener("click", () => {
+  const r = masterRowsFor($("masterClassSelect").value)[Number($("masterStudentSelect").value || 0)];
+  if(r) masterPrintHTML(`<div class="print-page">${buildReportCardHTML(r)}</div>`, false);
+});
+$("masterMarkAllBtn").addEventListener("click", () => {
+  const rows = masterRowsFor($("masterClassSelect").value);
+  if(rows.length) masterPrintHTML(rows.map(r => `<div class="print-page">${buildReportCardHTML(r)}</div>`).join(""), false);
+});
+$("masterTestiBtn").addEventListener("click", () => {
+  $("testiStudent").value = $("masterTestiStudent").value; testiPrefill();
+  const r = classFiveRows()[Number($("masterTestiStudent").value || 0)];
+  if(r) masterPrintHTML(buildTestimonialHTML(r, $("testiSerial").value || "2601"), false);
+});
+$("masterTestiAllBtn").addEventListener("click", () => {
+  const rows = classFiveRows(); let serial = Number($("testiSerial").value || 2601);
+  masterPrintHTML(rows.map(r => { $("testiStudent").value = classFiveRows().indexOf(r); testiPrefill(); return buildTestimonialHTML(r, String(serial++)); }).join(""), false);
+});
+$("masterResultOnBtn").addEventListener("click", () => { try{ localStorage.setItem("sotota_result_override", "on"); }catch(e){} masterPublishText(); showPublishState(); });
+$("masterResultOffBtn").addEventListener("click", () => { try{ localStorage.setItem("sotota_result_override", "off"); }catch(e){} masterPublishText(); showPublishState(); });
+$("idClassSelect").addEventListener("change", idFillStudents);
+$("idStudentSelect").addEventListener("change", idPrefill);
+["idName","idFather","idMother","idDob","idAddress","idMobile","idSession"].forEach(id => $(id).addEventListener("input", idPreviewRender));
+$("idPhoto").addEventListener("change", e => {
+  const file = e.target.files && e.target.files[0]; const r = idCurrentRow();
+  if(!file || !r) return;
+  const reader = new FileReader();
+  reader.onload = () => { masterPhotos[norm(r["class"]) + "|" + r["roll"]] = reader.result; idPreviewRender(); };
+  reader.readAsDataURL(file);
+});
+$("idPrintSingleBtn").addEventListener("click", () => {
+  const r = idCurrentRow(); if(r) masterPrintHTML(`<div class="id-grid">${buildIdCardHTML(r, idFormVals())}</div>`, false);
+});
+$("idPrintAllBtn").addEventListener("click", () => {
+  const rows = idRows(); const cur = idCurrentRow(); const vals = idFormVals();
+  masterPrintHTML(`<div class="id-grid">${rows.map(r => buildIdCardHTML(r, r === cur ? vals : { session: vals.session })).join("")}</div>`, false);
+});
+if(isAdminSession()){ $("masterLogin").classList.add("hidden"); $("masterControls").classList.remove("hidden"); }

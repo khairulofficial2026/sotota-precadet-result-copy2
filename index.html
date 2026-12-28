@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>সততা প্রি ক্যাডেট স্কুল | ফলাফল পোর্টাল</title>
 <link rel="preload" href="SolaimanLipi.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=134">
+<link rel="stylesheet" href="style.css?v=135">
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -146,11 +146,92 @@
     </main>
   </div>
 
+
+  <!-- ============ পেইজ ৫: মাস্টার এডমিন (URL-এর শেষে #master) ============ -->
+  <div id="masterPage" class="page">
+    <main class="wrap wrap-master">
+      <button id="masterBackBtn" class="btn-back no-print">← মূল পেইজে ফিরে যান</button>
+
+      <section id="masterLogin" class="card search-card no-print">
+        <div class="card-title">👑 Master Admin Login</div>
+        <label class="field-label" for="masterPassword">Password</label>
+        <input id="masterPassword" class="input" type="password" placeholder="Password" />
+        <button id="masterLoginBtn" class="btn-primary"><span class="icon">🔑</span> Login</button>
+        <p id="masterLoginMsg" class="status-msg"></p>
+      </section>
+
+      <div id="masterControls" class="hidden">
+        <section class="card search-card no-print">
+          <div class="card-title">👑 Master Admin Panel</div>
+          <p id="masterStatusMsg" class="status-msg"></p>
+          <div id="masterSummary" class="master-summary"></div>
+          <hr style="margin:22px 0">
+          <div class="card-title">📊 All Classes Results / Office Copy</div>
+          <label class="field-label" for="masterClassSelect">Class</label>
+          <select id="masterClassSelect" class="input"><option value="">Loading...</option></select>
+          <button id="masterOfficeBtn" class="btn-primary">📋 Office Copy দেখুন</button>
+          <button id="masterOfficePrintBtn" class="btn-secondary">🖨️ Office Copy Print</button>
+          <div id="masterOfficeArea" class="master-office"></div>
+        </section>
+
+        <section class="card search-card no-print">
+          <div class="card-title">🖨️ Marksheet Print</div>
+          <label class="field-label" for="masterStudentSelect">Student (selected class)</label>
+          <select id="masterStudentSelect" class="input"><option value="">Loading...</option></select>
+          <button id="masterMarkSingleBtn" class="btn-primary">🖨️ একজনের Marksheet Print</button>
+          <button id="masterMarkAllBtn" class="btn-secondary">🖨️ ক্লাসের সবার Marksheet Print</button>
+          <hr style="margin:22px 0">
+          <div class="card-title">🎓 Class 5 Testimonial</div>
+          <label class="field-label" for="masterTestiStudent">Student (Class 5 only)</label>
+          <select id="masterTestiStudent" class="input"><option value="">Loading...</option></select>
+          <button id="masterTestiBtn" class="btn-primary">🎓 একজনের Testimonial Print</button>
+          <button id="masterTestiAllBtn" class="btn-secondary">🎓 সবার Testimonial Print</button>
+          <hr style="margin:22px 0">
+          <div class="card-title">🔛 Result On / Off</div>
+          <p id="masterPublishState" class="status-msg"></p>
+          <button id="masterResultOnBtn" class="btn-primary">✅ Result ON (এই ডিভাইসে)</button>
+          <button id="masterResultOffBtn" class="btn-secondary">⛔ Result OFF (এই ডিভাইসে)</button>
+          <p class="status-msg">নোট: এই On/Off শুধু এই ব্রাউজার/ডিভাইসে কাজ করবে। সবার জন্য বদলাতে config.js-এর RESULT_PUBLISHED বদলাতে হবে।</p>
+        </section>
+
+        <section class="card search-card no-print">
+          <div class="card-title">🪪 Student ID Card Print</div>
+          <label class="field-label" for="idClassSelect">Class</label>
+          <select id="idClassSelect" class="input"><option value="">Loading...</option></select>
+          <label class="field-label" for="idStudentSelect">Student</label>
+          <select id="idStudentSelect" class="input"><option value="">Loading...</option></select>
+          <label class="field-label" for="idName">Student Name (English)</label>
+          <input id="idName" class="input" placeholder="STUDENT NAME">
+          <label class="field-label" for="idFather">Father's Name</label>
+          <input id="idFather" class="input" placeholder="Father's name">
+          <label class="field-label" for="idMother">Mother's Name</label>
+          <input id="idMother" class="input" placeholder="Mother's name">
+          <label class="field-label" for="idDob">Date of Birth</label>
+          <input id="idDob" class="input" placeholder="DD/MM/YYYY">
+          <label class="field-label" for="idAddress">Address</label>
+          <input id="idAddress" class="input" placeholder="Village, Gopalpur, Tangail">
+          <label class="field-label" for="idMobile">Mobile</label>
+          <input id="idMobile" class="input" placeholder="01XXXXXXXXX">
+          <label class="field-label" for="idSession">Session</label>
+          <input id="idSession" class="input" value="2027">
+          <label class="field-label" for="idPhoto">Student Photo</label>
+          <input id="idPhoto" class="input" type="file" accept="image/*">
+          <div id="idPreview" class="id-preview"></div>
+          <button id="idPrintSingleBtn" class="btn-primary">🪪 একটা ID Card Print</button>
+          <button id="idPrintAllBtn" class="btn-secondary">🪪 ক্লাসের সবার ID Card Print (A4)</button>
+          <p class="status-msg">সবার কার্ডে ছবি আসবে যাদের ছবি একে একে আপলোড করে রাখা হয়েছে; বাকিদের জায়গায় ফাঁকা ছবির ঘর থাকবে।</p>
+        </section>
+      </div>
+
+      <div id="masterPrintArea"></div>
+    </main>
+  </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=134"></script>
-<script src="script.js?v=134"></script>
+<script src="config.js?v=135"></script>
+<script src="script.js?v=135"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 <div class="no-print" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;gap:8px"><a href="#admin" style="background:#16955a;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Admin</a><a href="https://sototaprecadet.vercel.app" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Public Site</a></div>
 </body>
