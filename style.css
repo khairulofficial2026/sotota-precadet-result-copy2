@@ -541,3 +541,12 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
   .id-grid{gap:4mm;}
   #masterPrintArea .office-copy{padding:0;}
 }
+
+/* Teacher ID Card */
+.teacher-badge{text-align:center;color:#fff;background:#d81b74;font-weight:800;font-size:9px;letter-spacing:2.5px;width:24mm;margin:.5mm auto 0;padding:.7mm 0;border-radius:2mm;}
+.teacher-designation{text-align:center;color:#d81b74;font-weight:700;font-size:8.5px;margin:-.6mm 0 1mm;padding:0 2mm;}
+.teacher-details span{flex:0 0 20mm;}
+.teacher-id-card .id-details{font-size:7.8px;line-height:1.35;}
+.teacher-id-card .id-name{font-size:11.5px;margin:.4mm 0 .8mm;}
+.teacher-id-card .id-sign{bottom:1mm;}
+.teacher-id-card .id-sign img{height:5mm;}

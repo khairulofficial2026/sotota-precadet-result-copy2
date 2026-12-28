@@ -1035,3 +1035,87 @@ $("idPrintAllBtn").addEventListener("click", () => {
   masterPrintHTML(`<div class="id-grid">${rows.map(r => buildIdCardHTML(r, r === cur ? vals : { session: vals.session })).join("")}</div>`, false);
 });
 if(isAdminSession()){ $("masterLogin").classList.add("hidden"); $("masterControls").classList.remove("hidden"); }
+
+// ---- Teacher ID Card ----
+let teacherPhotoData = "";
+function teacherListLoad(){ try{ return JSON.parse(localStorage.getItem("sotota_teachers") || "[]"); }catch(e){ return []; } }
+function teacherListSave(list){ try{ localStorage.setItem("sotota_teachers", JSON.stringify(list)); return true; }catch(e){ return false; } }
+function teacherFormVals(){ return { name:$("teacherName").value, designation:$("teacherDesignation").value, subject:$("teacherSubject").value, idNo:$("teacherIdNo").value, mobile:$("teacherMobile").value, address:$("teacherAddress").value, dob:$("teacherDob").value, joining:$("teacherJoining").value, blood:$("teacherBlood").value, session:$("teacherSession").value || "2027", photo:teacherPhotoData }; }
+function buildTeacherIdCardHTML(t){
+  t = t || {};
+  return `<div class="id-card teacher-id-card">
+    <div class="id-head"><div class="id-school">SOTOTA PRE-CADET SCHOOL</div><div class="id-addr">Nolin Bazar, Gopalpur, Tangail</div></div>
+    <div class="id-strip"><span>Session: ${escHtml(t.session || "2027")}</span><span>Mobile: 01718-813251</span></div>
+    <div class="id-photo-wrap"><div class="id-curve"></div><div class="id-photo">${t.photo ? `<img src="${t.photo}" alt="">` : `<span class="id-photo-empty">PHOTO</span>`}</div><img class="id-logo" src="logo-transparent.png" alt=""></div>
+    <div class="teacher-badge">TEACHER</div>
+    <div class="id-name">${escHtml((t.name || "TEACHER NAME").toUpperCase())}</div>
+    <div class="teacher-designation">${escHtml(t.designation || "Assistant Teacher")}${t.subject ? " | " + escHtml(t.subject) : ""}</div>
+    <div class="id-details teacher-details">
+      <div><span>ID No</span><b>- ${escHtml(t.idNo || "")}</b></div>
+      <div><span>Mobile</span><b>- ${escHtml(t.mobile || "")}</b></div>
+      <div><span>Blood Group</span><b>- ${escHtml(t.blood || "")}</b></div>
+      <div><span>Joining Date</span><b>- ${escHtml(t.joining || "")}</b></div>
+      <div><span>Address</span><b>- ${escHtml(t.address || "")}</b></div>
+    </div>
+    <div class="id-foot"><div class="id-sign"><img src="sign-principal.png" alt=""><span>PRINCIPAL</span></div><div class="id-foot-bar"></div></div>
+  </div>`;
+}
+function teacherPreviewRender(){ if($("teacherPreview")) $("teacherPreview").innerHTML = buildTeacherIdCardHTML(teacherFormVals()); }
+function teacherSelectFill(keep){
+  const list = teacherListLoad(); const sel = $("teacherSelect"); if(!sel) return;
+  sel.innerHTML = `<option value="">-- New Teacher --</option>` + list.map((t,i) => `<option value="${i}">${escHtml(t.name || "Teacher " + (i+1))}${t.designation ? " - " + escHtml(t.designation) : ""}</option>`).join("");
+  if(keep !== undefined && keep !== "") sel.value = String(keep);
+}
+function teacherFormClear(){
+  ["teacherName","teacherSubject","teacherIdNo","teacherMobile","teacherAddress","teacherDob","teacherJoining","teacherBlood"].forEach(id => $(id).value = "");
+  $("teacherDesignation").value = "Assistant Teacher"; $("teacherSession").value = "2027";
+  teacherPhotoData = ""; $("teacherPhoto").value = ""; $("teacherSelect").value = "";
+  teacherPreviewRender();
+}
+function teacherFormFill(t){
+  $("teacherName").value = t.name || ""; $("teacherDesignation").value = t.designation || "Assistant Teacher";
+  $("teacherSubject").value = t.subject || ""; $("teacherIdNo").value = t.idNo || "";
+  $("teacherMobile").value = t.mobile || ""; $("teacherAddress").value = t.address || "";
+  $("teacherDob").value = t.dob || ""; $("teacherJoining").value = t.joining || "";
+  $("teacherBlood").value = t.blood || ""; $("teacherSession").value = t.session || "2027";
+  teacherPhotoData = t.photo || ""; teacherPreviewRender();
+}
+if($("teacherSelect")){
+  teacherSelectFill(); teacherPreviewRender();
+  $("teacherSelect").addEventListener("change", () => {
+    const v = $("teacherSelect").value;
+    if(v === "") teacherFormClear();
+    else { const t = teacherListLoad()[Number(v)]; if(t) teacherFormFill(t); }
+  });
+  ["teacherName","teacherDesignation","teacherSubject","teacherIdNo","teacherMobile","teacherAddress","teacherDob","teacherJoining","teacherBlood","teacherSession"].forEach(id => $(id).addEventListener("input", teacherPreviewRender));
+  $("teacherPhoto").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { teacherPhotoData = reader.result; teacherPreviewRender(); };
+    reader.readAsDataURL(file);
+  });
+  $("teacherSaveBtn").addEventListener("click", () => {
+    const vals = teacherFormVals();
+    if(!vals.name.trim()){ $("teacherMsg").textContent = "Teacher-এর নাম দিন।"; return; }
+    const list = teacherListLoad(); const v = $("teacherSelect").value;
+    let idx;
+    if(v !== "" && list[Number(v)]){ idx = Number(v); list[idx] = vals; }
+    else { list.push(vals); idx = list.length - 1; }
+    if(teacherListSave(list)){ teacherSelectFill(idx); $("teacherMsg").textContent = "Save হয়েছে: " + vals.name + " (মোট " + list.length + " জন)"; }
+    else $("teacherMsg").textContent = "Save হয় নাই — ছবি বড় হতে পারে, ছোট ছবি দিয়ে আবার চেষ্টা করুন।";
+  });
+  $("teacherNewBtn").addEventListener("click", () => { teacherFormClear(); $("teacherMsg").textContent = "নতুন Teacher-এর তথ্য দিন।"; });
+  $("teacherDeleteBtn").addEventListener("click", () => {
+    const v = $("teacherSelect").value; const list = teacherListLoad();
+    if(v === "" || !list[Number(v)]){ $("teacherMsg").textContent = "আগে saved Teacher select করুন।"; return; }
+    const removed = list.splice(Number(v), 1)[0];
+    teacherListSave(list); teacherSelectFill(); teacherFormClear();
+    $("teacherMsg").textContent = "Delete হয়েছে: " + (removed.name || "");
+  });
+  $("teacherPrintSingleBtn").addEventListener("click", () => masterPrintHTML(`<div class="id-grid">${buildTeacherIdCardHTML(teacherFormVals())}</div>`, false));
+  $("teacherPrintAllBtn").addEventListener("click", () => {
+    const list = teacherListLoad();
+    if(!list.length){ $("teacherMsg").textContent = "আগে Teacher save করুন, তারপর সবার print হবে।"; return; }
+    masterPrintHTML(`<div class="id-grid">${list.map(t => buildTeacherIdCardHTML(t)).join("")}</div>`, false);
+  });
+}
