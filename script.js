@@ -673,10 +673,11 @@ function dobWords(dob){
 }
 function buildTestimonialHTML(r,serial){
   const name=(r["name"]||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
-  const father=($("testiFather").value||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
-  const mother=($("testiMother").value||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
-  const dob=$("testiDob").value.trim();
-  const pron=$("testiPronoun").value, poss=pron==="He"?"His":"Her", obj=pron==="He"?"him":"her";
+  const father=((r["father's name"]||r["father"]||"").trim() && !/^\ue001$/.test((r["father's name"]||"").trim()) ? (r["father's name"]||r["father"]) : ($("testiFather").value||"")).replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
+  const mother=((r["mother's name"]||r["mother"]||"").trim() && !/^\ue001$/.test((r["mother's name"]||"").trim()) ? (r["mother's name"]||r["mother"]) : ($("testiMother").value||"")).replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
+  const dob=(r["dob"]&&r["dob"]!=="N/A")?r["dob"]:$("testiDob").value.trim();
+  const female=/\b(moon|mubasshira|karima|kotha|mariam|dipa|sumaiya|mst\.?|miss|fatema|aysha|sinha|lamia|roja|rukaiya|habiba|safia|kaniz|jannatul|nusrat|dipika|sanjida|medha|samiya|sushmita|lamiya|sinthia|jhum|jim|sayma|nipa|toya|choyamoni)\b/i.test(name);
+  const pron=female?"She":"He", poss=female?"Her":"His", obj=female?"her":"him";
   const s=computeStudent(r); const gpa=s.avgGPA||0;
   const grade=gpa>=5?"A+":gpa>=4?"A":gpa>=3?"B":gpa>=2?"C":"F";
   const dparts=($("testiDate").value||"").split("/");
@@ -696,9 +697,9 @@ function buildTestimonialHTML(r,serial){
       <p>This is to certify that, <span class="testi-fill">${name}</span></p>
       <p>Father <span class="testi-fill">${father}</span> Mother <span class="testi-fill">${mother}</span></p>
       <p>Date of birth <span class="testi-fill">${dob} ${dobWords(dob)}</span></p>
-      <p>He / She studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. His / Her class roll was <span class="testi-fill">${r["roll"]||""}</span></p>
-      <p>He / She passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. His / Her result is satisfactory.</p>
-      <p>I wish him / her every success in his / her own life.</p>
+      <p>${pron} studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. ${poss} class roll was <span class="testi-fill">${r["roll"]||""}</span></p>
+      <p>${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
+      <p>I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
     </div>
     <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-seal-label">Seal</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br>Sotota Pre Cadet School<br><small>Mobile: 01718-813251</small></div></div>
   </div></div></div>`;
