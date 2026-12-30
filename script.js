@@ -696,7 +696,8 @@ function buildTestimonialHTML(r,serial){
       <p>This is to certify that <span class="testi-fill">${name}</span></p>
       <p>Father <span class="testi-fill">${father}</span> Mother <span class="testi-fill">${mother}</span></p>
       <p>Date of birth <span class="testi-fill">${dob} ${dobWords(dob)}</span></p>
-      <p class="testi-wrap">${pron} studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. ${poss} class roll was <span class="testi-fill testi-short">${r["roll"]||""}</span> ${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
+      <p>${pron} studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. ${poss} class roll was <span class="testi-fill">${r["roll"]||""}</span></p>
+      <p>${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
       <p>I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
     </div>
     <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-seal-label">Seal</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br>Sotota Pre Cadet School<br><small>Mobile: 01718-813251</small></div></div>
