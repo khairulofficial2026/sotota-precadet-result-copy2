@@ -687,18 +687,18 @@ function buildTestimonialHTML(r,serial){
       <div class="testi-govt"></div>
       <table class="testi-grade-table"><tr><th>Range</th><th>Letter Grade</th><th>GPA</th></tr><tr><td>80-100</td><td>A+</td><td>5.0</td></tr><tr><td>60-79</td><td>A</td><td>4.0</td></tr><tr><td>40-59</td><td>B</td><td>3.0</td></tr><tr><td>33-39</td><td>C</td><td>2.0</td></tr><tr><td>0-32</td><td>F</td><td>0.0</td></tr></table>
     </div>
-    <h2 class="testi-school">Sotota Pre Cadet School</h2>
+    <h2 class="testi-school">SOTOTA Pre-Cadet School</h2>
     <p class="testi-address">Nolin Bazar, Hemnagar, Gopalpur, Tangail</p>
     <p class="testi-established">Established: 2020</p>
     <div class="testi-meta"><div>Serial No: <span class="testi-box">${serial}</span></div><div>Date: <span class="testi-box">${dparts[0]||""}</span> <span class="testi-box">${dparts[1]||""}</span> <span class="testi-box">${dparts[2]||""}</span></div></div>
     <div class="testi-logo-wrap"><img class="testi-logo" src="logo-transparent.png" alt=""></div><div class="testi-pill">TESTIMONIAL</div>
     <div class="testi-body">
-      <p>This is to certify that <span class="testi-fill">${name}</span></p>
+      <p>This is to certify that, <span class="testi-fill">${name}</span></p>
       <p>Father <span class="testi-fill">${father}</span> Mother <span class="testi-fill">${mother}</span></p>
       <p>Date of birth <span class="testi-fill">${dob} ${dobWords(dob)}</span></p>
-      <p>${pron} studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. ${poss} class roll was <span class="testi-fill">${r["roll"]||""}</span></p>
-      <p>${pron} passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. ${poss} result is satisfactory.</p>
-      <p>I wish ${obj} every success in ${poss.toLowerCase()} own life.</p>
+      <p>He / She studied in class 5 in this school in <span class="testi-fill testi-short">${$("testiYear").value}</span> academic year. His / Her class roll was <span class="testi-fill">${r["roll"]||""}</span></p>
+      <p>He / She passed GPA <span class="testi-fill testi-short">${gpa.toFixed(2)}</span> with <span class="testi-fill testi-short">${grade}</span> grade. His / Her result is satisfactory.</p>
+      <p>I wish him / her every success in his / her own life.</p>
     </div>
     <div class="testi-sign"><div><span></span>Class Teacher</div><div class="testi-seal-label">Seal</div><div class="testi-principal"><img src="sign-principal.png" alt=""><span></span>Principal<br>Sotota Pre Cadet School<br><small>Mobile: 01718-813251</small></div></div>
   </div></div></div>`;
