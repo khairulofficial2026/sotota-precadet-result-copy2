@@ -676,7 +676,7 @@ function buildTestimonialHTML(r,serial){
   const father=((r["father's name"]||r["father"]||"").trim() && !/^\ue001$/.test((r["father's name"]||"").trim()) ? (r["father's name"]||r["father"]) : ($("testiFather").value||"")).replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
   const mother=((r["mother's name"]||r["mother"]||"").trim() && !/^\ue001$/.test((r["mother's name"]||"").trim()) ? (r["mother's name"]||r["mother"]) : ($("testiMother").value||"")).replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim().toUpperCase();
   const dob=(r["dob"]&&r["dob"]!=="N/A")?r["dob"]:$("testiDob").value.trim();
-  const female=/\b(moon|mubasshira|karima|kotha|mariam|dipa|sumaiya|mst\.?|miss|fatema|aysha|sinha|lamia|roja|rukaiya|habiba|safia|kaniz|jannatul|nusrat|dipika|sanjida|medha|samiya|sushmita|lamiya|sinthia|jhum|jim|sayma|nipa|toya|choyamoni)\b/i.test(name);
+  const female=/\b(oli|moon|mubasshira|karima|kotha|mariam|dipa|sumaiya|mst\.?|miss|fatema|aysha|sinha|lamia|roja|rukaiya|habiba|safia|kaniz|jannatul|nusrat|dipika|sanjida|medha|samiya|sushmita|lamiya|sinthia|jhum|jim|sayma|nipa|toya|choyamoni)\b/i.test(name);
   const pron=female?"She":"He", poss=female?"Her":"His", obj=female?"her":"him";
   const s=computeStudent(r); const gpa=s.avgGPA||0;
   const grade=gpa>=5?"A+":gpa>=4?"A":gpa>=3?"B":gpa>=2?"C":"F";
