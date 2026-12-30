@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>সততা প্রি ক্যাডেট স্কুল | ফলাফল পোর্টাল</title>
 <link rel="preload" href="SolaimanLipi.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=144">
+<link rel="stylesheet" href="style.css?v=145">
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -219,7 +219,11 @@
           <div id="idPreview" class="id-preview"></div>
           <button id="idPrintSingleBtn" class="btn-primary">🪪 একটা ID Card Print</button>
           <button id="idPrintAllBtn" class="btn-secondary">🪪 ক্লাসের সবার ID Card Print (A4)</button>
-          <p class="status-msg">সবার কার্ডে ছবি আসবে যাদের ছবি একে একে আপলোড করে রাখা হয়েছে; বাকিদের জায়গায় ফাঁকা ছবির ঘর থাকবে।</p>
+          <p id="idPhotoMsg" class="status-msg">ছবি একবার upload দিলেই এই ফোন/ব্রাউজারে save থাকবে, পরে ID card-এ নিজে আসবে।</p>
+          <button id="idPhotoBackupBtn" class="btn-secondary">⬇️ ছবির Backup Download</button>
+          <label class="field-label" for="idPhotoRestore">Backup Upload (অন্য ফোন থেকে আনা)</label>
+          <input id="idPhotoRestore" class="input" type="file" accept=".json,application/json">
+          <p class="status-msg">সবার কার্ডে ছবি আসবে যাদের ছবি save করা আছে; বাকিদের জায়গায় ফাঁকা ছবির ঘর থাকবে।</p>
         </section>
 
         <section class="card search-card no-print">
@@ -265,8 +269,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=144"></script>
-<script src="script.js?v=144"></script>
+<script src="config.js?v=145"></script>
+<script src="script.js?v=145"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 <div class="no-print" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;gap:8px"><a href="#admin" style="background:#16955a;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Admin</a><a href="https://sototaprecadet.vercel.app" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Public Site</a></div>
 </body>

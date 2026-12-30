@@ -890,7 +890,21 @@ applyLanguage();
 loadData();
 
 // ============ Master Admin (#master) ============
-const masterPhotos = {}; // "class|roll" -> dataURL
+const masterPhotos = {}; // "class|roll" -> dataURL (saved in IndexedDB on this browser)
+function idPhotoKey(r){ return norm(r["class"]) + "|" + r["roll"]; }
+function idPhotoStatus(msg){ const el=$("idPhotoMsg"); if(el) el.textContent = msg || ("Save করা ছবি: " + Object.keys(masterPhotos).length + " জন। ছবি এই ফোন/ব্রাউজারেই save থাকে; অন্য ফোনে নিতে Backup Download করে ওই ফোনে Backup Upload করুন।"); }
+function idbOpen(){ return new Promise((res,rej)=>{ const q=indexedDB.open("sotota_id_photos",1); q.onupgradeneeded=()=>q.result.createObjectStore("photos"); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
+async function idPhotosLoad(){
+  try{ const db=await idbOpen(); await new Promise((res,rej)=>{ const tx=db.transaction("photos","readonly"); const st=tx.objectStore("photos"); const keys=st.getAllKeys(); const vals=st.getAll(); tx.oncomplete=()=>{ keys.result.forEach((k,i)=>masterPhotos[k]=vals.result[i]); res(); }; tx.onerror=()=>rej(tx.error); }); }
+  catch(e){ try{ Object.assign(masterPhotos, JSON.parse(localStorage.getItem("sotota_id_photos")||"{}")); }catch(_){} }
+  idPhotoStatus(); if($("idPreview") && $("idStudentSelect").options.length) idPreviewRender();
+}
+async function idPhotoSave(key,dataUrl){
+  masterPhotos[key]=dataUrl;
+  try{ const db=await idbOpen(); await new Promise((res,rej)=>{ const tx=db.transaction("photos","readwrite"); tx.objectStore("photos").put(dataUrl,key); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); return true; }
+  catch(e){ try{ localStorage.setItem("sotota_id_photos", JSON.stringify(masterPhotos)); return true; }catch(_){ return false; } }
+}
+function compressPhoto(file){ return new Promise((res,rej)=>{ const img=new Image(); const url=URL.createObjectURL(file); img.onload=()=>{ const size=400, side=Math.min(img.width,img.height), sx=(img.width-side)/2, sy=(img.height-side)/2; const c=document.createElement("canvas"); c.width=size; c.height=size; c.getContext("2d").drawImage(img,sx,sy,side,side,0,0,size,size); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.82)); }; img.onerror=rej; img.src=url; }); }
 function escHtml(v){ return String(v||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function englishOnly(v){ return String(v||"").replace(/[\u0980-\u09FF()]/g," ").replace(/\s+/g," ").trim(); }
 function masterRowsFor(cls){ return cls === "__all__" ? allRows : allRows.filter(r => norm(r["class"]) === norm(cls)); }
@@ -1021,13 +1035,28 @@ $("masterResultOffBtn").addEventListener("click", () => { try{ localStorage.setI
 $("idClassSelect").addEventListener("change", idFillStudents);
 $("idStudentSelect").addEventListener("change", idPrefill);
 ["idName","idFather","idMother","idDob","idAddress","idMobile","idSession"].forEach(id => $(id).addEventListener("input", idPreviewRender));
-$("idPhoto").addEventListener("change", e => {
+$("idPhoto").addEventListener("change", async e => {
   const file = e.target.files && e.target.files[0]; const r = idCurrentRow();
   if(!file || !r) return;
-  const reader = new FileReader();
-  reader.onload = () => { masterPhotos[norm(r["class"]) + "|" + r["roll"]] = reader.result; idPreviewRender(); };
-  reader.readAsDataURL(file);
+  idPhotoStatus("ছবি save হচ্ছে...");
+  try{ const dataUrl = await compressPhoto(file); const ok = await idPhotoSave(idPhotoKey(r), dataUrl); idPreviewRender();
+    idPhotoStatus(ok ? ("✅ " + englishOnly(r["name"]) + " (Roll " + r["roll"] + ")-এর ছবি save হয়ে গেছে। পরে ID card বানালেই ছবি নিজে আসবে। মোট save: " + Object.keys(masterPhotos).length + " জন।") : "⚠️ ছবি দেখাচ্ছে কিন্তু save হয়নি (জায়গা শেষ)। Backup Download করে রাখুন।");
+  }catch(err){ idPhotoStatus("⚠️ ছবিটা পড়া যায়নি, অন্য ছবি দিন।"); }
+  e.target.value = "";
 });
+$("idPhotoBackupBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(masterPhotos)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sotota-id-photos-backup.json"; a.click(); URL.revokeObjectURL(a.href);
+});
+$("idPhotoRestore").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0]; if(!file) return;
+  try{ const data = JSON.parse(await file.text()); let n=0;
+    for(const k of Object.keys(data)){ if(typeof data[k]==="string" && data[k].startsWith("data:image/")){ await idPhotoSave(k, data[k]); n++; } }
+    idPreviewRender(); idPhotoStatus("✅ Backup থেকে " + n + " জনের ছবি restore হয়েছে। মোট save: " + Object.keys(masterPhotos).length + " জন।");
+  }catch(err){ idPhotoStatus("⚠️ Backup file-টা ঠিক নাই।"); }
+  e.target.value = "";
+});
+idPhotosLoad();
 $("idPrintSingleBtn").addEventListener("click", () => {
   const r = idCurrentRow(); if(r) masterPrintHTML(`<div class="id-grid">${buildIdCardHTML(r, idFormVals())}</div>`, false);
 });
