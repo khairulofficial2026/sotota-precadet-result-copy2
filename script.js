@@ -1408,6 +1408,8 @@ async function gateMarkPresent(cls, roll, method){
   if(gateRecords[key]){
     gateShowResult(r, gateRecords[key], "dup");
     gateSpeak("আজ আগেই হাজিরা হয়ে গেছে, " + speakName);
+    gateSyncStatusRender();
+    await gateSyncTry(); // আগেরটা Sheet-এ না গিয়ে থাকলে manual/scan আবার দিলেই পাঠাবে
     return { rec: gateRecords[key], duplicate: true };
   }
   const rec = { date, "class": norm(r["class"]), roll: String(r["roll"]).trim(), name: r["name"], time: gateTimeText(now.getTime()), ts: now.getTime(), method: method || "qr", synced: false, missing: [] };
@@ -1417,7 +1419,7 @@ async function gateMarkPresent(cls, roll, method){
   gateSpeak((gateIsBirthday(r["dob"], now) ? "শুভ জন্মদিন, " : "ধন্যবাদ, ") + speakName);
   gateReportRender();
   gateSyncStatusRender();
-  gateSyncTry(); // নেট থাকলে সাথে সাথে Google Sheet-এ যাবে, না থাকলে queue-তে থাকবে
+  await gateSyncTry(); // manual হোক বা QR, নেট থাকলে সাথে সাথে Google Sheet-এ যাবে
   return { rec, duplicate: false };
 }
 async function gateHandleScan(text){
@@ -1579,6 +1581,7 @@ if($("gateStartBtn")){
     if(!cls || !roll){ gateShowError("Class আর Roll দিন।"); return; }
     const out = await gateMarkPresent(cls, roll, "manual");
     if(out && !out.duplicate) $("gateRollInput").value = "";
+    if(out) $("gateMsg").textContent = out.rec.synced ? "✅ হাজিরা Google Sheet-এ উঠে গেছে।" : "⏳ হাজিরা জমা আছে, নেট পেলেই Google Sheet-এ যাবে।";
   });
   $("gateRollInput").addEventListener("keydown", e => { if(e.key === "Enter") $("gateManualBtn").click(); });
   $("gateReportBtn").addEventListener("click", gateReportRender);
