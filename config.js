@@ -222,3 +222,9 @@ const TEACHER_SIGN_HEIGHT   = 15;  // শ্রেণি শিক্ষকে�
 const PRINCIPAL_SIGN_HEIGHT = 17;  // অধ্যক্ষের স্বাক্ষর
 const QR_CODE_SIZE          = 35;  // QR কোড
 const SERIAL_CODES_SIZE  =14;
+// ================================
+// গেট স্ক্যানার হাজিরা Google Sheet sync (Apps Script web app URL)
+// এখানে Apps Script-এর web app URL বসালেই sync চালু হবে।
+// খালি থাকলে হাজিরা শুধু ফোনেই জমা হবে, নেট পেলে পাঠানোর queue থাকবে।
+// ================================
+const GATE_SYNC_URL = "";

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>সততা প্রি ক্যাডেট স্কুল | ফলাফল পোর্টাল</title>
 <link rel="preload" href="SolaimanLipi.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=146">
+<link rel="stylesheet" href="style.css?v=147">
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -161,22 +161,32 @@
       </section>
 
       <div id="masterControls" class="hidden">
-        <section class="card search-card no-print">
-          <div class="card-title">👑 Master Admin Panel</div>
+        <section class="card search-card no-print master-dash">
+          <div class="card-title">👑 Master Admin</div>
           <p id="masterStatusMsg" class="status-msg"></p>
-          <div id="masterSummary" class="master-summary"></div>
-          <hr style="margin:22px 0">
-          <div class="card-title">📊 All Classes Results / Office Copy</div>
-          <label class="field-label" for="masterClassSelect">Class</label>
-          <select id="masterClassSelect" class="input"><option value="">Loading...</option></select>
-          <button id="masterOfficeBtn" class="btn-primary">📋 Office Copy দেখুন</button>
-          <button id="masterOfficePrintBtn" class="btn-secondary">🖨️ Office Copy Print</button>
-          <div id="masterOfficeArea" class="master-office"></div>
+          <p id="masterSyncPill" class="master-sync-pill">হাজিরা sync: দেখা হচ্ছে...</p>
+          <nav class="master-menu" aria-label="Master Admin menu">
+            <button type="button" class="master-menu-card active" data-master-tab="summary"><span class="master-menu-icon">📊</span><span>সারসংক্ষেপ</span></button>
+            <button type="button" class="master-menu-card" data-master-tab="gate"><span class="master-menu-icon">🚪</span><span>গেট স্ক্যানার হাজিরা</span></button>
+            <button type="button" class="master-menu-card" data-master-tab="office"><span class="master-menu-icon">📋</span><span>অফিস কপি</span></button>
+            <button type="button" class="master-menu-card" data-master-tab="marksheet"><span class="master-menu-icon">🖨️</span><span>মার্কশিট প্রিন্ট</span></button>
+            <button type="button" class="master-menu-card" data-master-tab="testimonial"><span class="master-menu-icon">🎓</span><span>Testimonial</span></button>
+            <button type="button" class="master-menu-card" data-master-tab="studentid"><span class="master-menu-icon">🪪</span><span>ছাত্রের ID Card</span></button>
+            <button type="button" class="master-menu-card" data-master-tab="teacherid"><span class="master-menu-icon">🧑‍🏫</span><span>শিক্ষকের ID Card</span></button>
+            <button type="button" class="master-menu-card" data-master-tab="result"><span class="master-menu-icon">🔛</span><span>Result On/Off</span></button>
+          </nav>
         </section>
 
-        <section class="card search-card no-print" id="gateSection">
+        <section class="card search-card no-print master-section" id="masterSec-summary">
+          <div class="card-title">📊 সারসংক্ষেপ (সব ক্লাস)</div>
+          <div id="masterSummary" class="master-summary"></div>
+        </section>
+
+        <section class="card search-card no-print master-section hidden" id="masterSec-gate">
           <div class="card-title">🚪 গেট স্ক্যানার হাজিরা</div>
-          <p class="status-msg">ছাত্রের ID card-এর QR ক্যামেরায় ধরলেই হাজিরা হয়ে যাবে। হাজিরা এই ফোন/ব্রাউজারেই save থাকবে, নেট না থাকলেও (page একবার load হওয়ার পর) চলবে।</p>
+          <p class="status-msg">ছাত্রের ID card-এর QR ক্যামেরায় ধরলেই হাজিরা হয়ে যাবে। নেট না থাকলেও scan চলবে (page একবার load হওয়ার পর); হাজিরা ফোনে জমা থাকবে, নেট পেলেই নিজে নিজে Google Sheet-এ চলে যাবে।</p>
+          <p id="gateSyncStatus" class="master-sync-pill">Sync অবস্থা: দেখা হচ্ছে...</p>
+          <button id="gateSyncBtn" class="btn-secondary">🔄 এখন Sync করুন</button>
           <div id="gateScanner" class="gate-scanner hidden"></div>
           <button id="gateStartBtn" class="btn-primary">📷 স্ক্যানার চালু করুন</button>
           <button id="gateStopBtn" class="btn-secondary hidden">⏹️ স্ক্যানার বন্ধ করুন</button>
@@ -184,10 +194,10 @@
           <div id="gateResult" class="gate-result hidden"></div>
           <hr style="margin:22px 0">
           <div class="card-title">⌨️ হাতে হাজিরা (QR না থাকলে)</div>
-          <label class="field-label" for="gateClassSelect">Class</label>
-          <select id="gateClassSelect" class="input"><option value="">Loading...</option></select>
-          <label class="field-label" for="gateRollInput">Roll</label>
-          <input id="gateRollInput" class="input" type="number" inputmode="numeric" placeholder="Roll নম্বর">
+          <label class="field-label" for="gateClassSelect">ক্লাস</label>
+          <select id="gateClassSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+          <label class="field-label" for="gateRollInput">রোল</label>
+          <input id="gateRollInput" class="input" type="number" inputmode="numeric" placeholder="রোল নম্বর">
           <button id="gateManualBtn" class="btn-primary">✅ হাজিরা দিন</button>
           <hr style="margin:22px 0">
           <div class="card-title">📅 হাজিরা Report</div>
@@ -202,47 +212,54 @@
           <p id="gateBackupMsg" class="status-msg"></p>
         </section>
 
-        <section class="card search-card no-print">
-          <div class="card-title">🖨️ Marksheet Print</div>
-          <label class="field-label" for="masterStudentSelect">Student (selected class)</label>
-          <select id="masterStudentSelect" class="input"><option value="">Loading...</option></select>
-          <button id="masterMarkSingleBtn" class="btn-primary">🖨️ একজনের Marksheet Print</button>
-          <button id="masterMarkAllBtn" class="btn-secondary">🖨️ ক্লাসের সবার Marksheet Print</button>
-          <hr style="margin:22px 0">
-          <div class="card-title">🎓 Class 5 Testimonial</div>
-          <label class="field-label" for="masterTestiStudent">Student (Class 5 only)</label>
-          <select id="masterTestiStudent" class="input"><option value="">Loading...</option></select>
-          <button id="masterTestiBtn" class="btn-primary">🎓 একজনের Testimonial Print</button>
-          <button id="masterTestiAllBtn" class="btn-secondary">🎓 সবার Testimonial Print</button>
-          <hr style="margin:22px 0">
-          <div class="card-title">🔛 Result On / Off</div>
-          <p id="masterPublishState" class="status-msg"></p>
-          <button id="masterResultOnBtn" class="btn-primary">✅ Result ON (এই ডিভাইসে)</button>
-          <button id="masterResultOffBtn" class="btn-secondary">⛔ Result OFF (এই ডিভাইসে)</button>
-          <p class="status-msg">নোট: এই On/Off শুধু এই ব্রাউজার/ডিভাইসে কাজ করবে। সবার জন্য বদলাতে config.js-এর RESULT_PUBLISHED বদলাতে হবে।</p>
+        <section class="card search-card no-print master-section hidden" id="masterSec-office">
+          <div class="card-title">📋 অফিস কপি</div>
+          <label class="field-label" for="masterClassSelect">ক্লাস</label>
+          <select id="masterClassSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+          <button id="masterOfficeBtn" class="btn-primary">📋 অফিস কপি দেখুন</button>
+          <button id="masterOfficePrintBtn" class="btn-secondary">🖨️ অফিস কপি Print</button>
+          <div id="masterOfficeArea" class="master-office"></div>
         </section>
 
-        <section class="card search-card no-print">
-          <div class="card-title">🪪 Student ID Card Print</div>
-          <label class="field-label" for="idClassSelect">Class</label>
-          <select id="idClassSelect" class="input"><option value="">Loading...</option></select>
-          <label class="field-label" for="idStudentSelect">Student</label>
-          <select id="idStudentSelect" class="input"><option value="">Loading...</option></select>
-          <label class="field-label" for="idName">Student Name (English)</label>
+        <section class="card search-card no-print master-section hidden" id="masterSec-marksheet">
+          <div class="card-title">🖨️ মার্কশিট প্রিন্ট</div>
+          <label class="field-label" for="masterMarkClassSelect">ক্লাস</label>
+          <select id="masterMarkClassSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+          <label class="field-label" for="masterStudentSelect">ছাত্র</label>
+          <select id="masterStudentSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+          <button id="masterMarkSingleBtn" class="btn-primary">🖨️ একজনের মার্কশিট Print</button>
+          <button id="masterMarkAllBtn" class="btn-secondary">🖨️ ক্লাসের সবার মার্কশিট Print</button>
+        </section>
+
+        <section class="card search-card no-print master-section hidden" id="masterSec-testimonial">
+          <div class="card-title">🎓 Class 5 Testimonial</div>
+          <label class="field-label" for="masterTestiStudent">ছাত্র (শুধু ক্লাস ফাইভ)</label>
+          <select id="masterTestiStudent" class="input"><option value="">লোড হচ্ছে...</option></select>
+          <button id="masterTestiBtn" class="btn-primary">🎓 একজনের Testimonial Print</button>
+          <button id="masterTestiAllBtn" class="btn-secondary">🎓 সবার Testimonial Print</button>
+        </section>
+
+        <section class="card search-card no-print master-section hidden" id="masterSec-studentid">
+          <div class="card-title">🪪 ছাত্রের ID Card Print</div>
+          <label class="field-label" for="idClassSelect">ক্লাস</label>
+          <select id="idClassSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+          <label class="field-label" for="idStudentSelect">ছাত্র</label>
+          <select id="idStudentSelect" class="input"><option value="">লোড হচ্ছে...</option></select>
+          <label class="field-label" for="idName">ছাত্রের নাম (English)</label>
           <input id="idName" class="input" placeholder="STUDENT NAME">
-          <label class="field-label" for="idFather">Father's Name</label>
+          <label class="field-label" for="idFather">বাবার নাম (English)</label>
           <input id="idFather" class="input" placeholder="Father's name">
-          <label class="field-label" for="idMother">Mother's Name</label>
+          <label class="field-label" for="idMother">মায়ের নাম (English)</label>
           <input id="idMother" class="input" placeholder="Mother's name">
-          <label class="field-label" for="idDob">Date of Birth</label>
+          <label class="field-label" for="idDob">জন্ম তারিখ</label>
           <input id="idDob" class="input" placeholder="DD/MM/YYYY">
-          <label class="field-label" for="idAddress">Address</label>
+          <label class="field-label" for="idAddress">ঠিকানা</label>
           <input id="idAddress" class="input" placeholder="Village, Gopalpur, Tangail">
-          <label class="field-label" for="idMobile">Mobile</label>
+          <label class="field-label" for="idMobile">মোবাইল</label>
           <input id="idMobile" class="input" placeholder="01XXXXXXXXX">
           <label class="field-label" for="idSession">Session</label>
           <input id="idSession" class="input" value="2027">
-          <label class="field-label" for="idPhoto">Student Photo</label>
+          <label class="field-label" for="idPhoto">ছাত্রের ছবি</label>
           <input id="idPhoto" class="input" type="file" accept="image/*">
           <div id="idPreview" class="id-preview"></div>
           <button id="idPrintSingleBtn" class="btn-primary">🪪 একটা ID Card Print</button>
@@ -254,39 +271,47 @@
           <p class="status-msg">সবার কার্ডে ছবি আসবে যাদের ছবি save করা আছে; বাকিদের জায়গায় ফাঁকা ছবির ঘর থাকবে। কার্ডের নিচে গেট স্ক্যানারের QR-ও থাকবে।</p>
         </section>
 
-        <section class="card search-card no-print">
-          <div class="card-title">🧑‍🏫 Teacher ID Card Print</div>
-          <label class="field-label" for="teacherSelect">Saved Teacher</label>
-          <select id="teacherSelect" class="input"><option value="">-- New Teacher --</option></select>
-          <label class="field-label" for="teacherName">Teacher Name (English)</label>
+        <section class="card search-card no-print master-section hidden" id="masterSec-teacherid">
+          <div class="card-title">🧑‍🏫 শিক্ষকের ID Card Print</div>
+          <label class="field-label" for="teacherSelect">Save করা শিক্ষক</label>
+          <select id="teacherSelect" class="input"><option value="">-- নতুন শিক্ষক --</option></select>
+          <label class="field-label" for="teacherName">শিক্ষকের নাম (English)</label>
           <input id="teacherName" class="input" placeholder="TEACHER NAME">
-          <label class="field-label" for="teacherDesignation">Designation</label>
+          <label class="field-label" for="teacherDesignation">পদবি</label>
           <input id="teacherDesignation" class="input" placeholder="Assistant Teacher" value="Assistant Teacher">
-          <label class="field-label" for="teacherSubject">Subject</label>
+          <label class="field-label" for="teacherSubject">বিষয়</label>
           <input id="teacherSubject" class="input" placeholder="Bangla / English / Math">
           <label class="field-label" for="teacherIdNo">ID No</label>
           <input id="teacherIdNo" class="input" placeholder="T-001">
-          <label class="field-label" for="teacherMobile">Mobile</label>
+          <label class="field-label" for="teacherMobile">মোবাইল</label>
           <input id="teacherMobile" class="input" placeholder="01XXXXXXXXX">
-          <label class="field-label" for="teacherAddress">Address</label>
+          <label class="field-label" for="teacherAddress">ঠিকানা</label>
           <input id="teacherAddress" class="input" placeholder="Village, Gopalpur, Tangail">
-          <label class="field-label" for="teacherDob">Date of Birth</label>
+          <label class="field-label" for="teacherDob">জন্ম তারিখ</label>
           <input id="teacherDob" class="input" placeholder="DD/MM/YYYY">
-          <label class="field-label" for="teacherJoining">Joining Date</label>
+          <label class="field-label" for="teacherJoining">যোগদানের তারিখ</label>
           <input id="teacherJoining" class="input" placeholder="DD/MM/YYYY">
-          <label class="field-label" for="teacherBlood">Blood Group</label>
+          <label class="field-label" for="teacherBlood">রক্তের গ্রুপ</label>
           <input id="teacherBlood" class="input" placeholder="B+">
           <label class="field-label" for="teacherSession">Session</label>
           <input id="teacherSession" class="input" value="2027">
-          <label class="field-label" for="teacherPhoto">Teacher Photo</label>
+          <label class="field-label" for="teacherPhoto">শিক্ষকের ছবি</label>
           <input id="teacherPhoto" class="input" type="file" accept="image/*">
           <div id="teacherPreview" class="id-preview"></div>
-          <button id="teacherSaveBtn" class="btn-primary">💾 Teacher Save করুন</button>
-          <button id="teacherNewBtn" class="btn-secondary">➕ New Teacher</button>
-          <button id="teacherDeleteBtn" class="btn-secondary">🗑️ Delete Teacher</button>
+          <button id="teacherSaveBtn" class="btn-primary">💾 শিক্ষক Save করুন</button>
+          <button id="teacherNewBtn" class="btn-secondary">➕ নতুন শিক্ষক</button>
+          <button id="teacherDeleteBtn" class="btn-secondary">🗑️ শিক্ষক Delete করুন</button>
           <button id="teacherPrintSingleBtn" class="btn-primary">🧑‍🏫 একটা Teacher ID Card Print</button>
           <button id="teacherPrintAllBtn" class="btn-secondary">🧑‍🏫 সব Teacher ID Card Print (A4)</button>
-          <p id="teacherMsg" class="status-msg">Teacher list এই ব্রাউজারে save থাকবে।</p>
+          <p id="teacherMsg" class="status-msg">শিক্ষকের list এই ব্রাউজারে save থাকবে।</p>
+        </section>
+
+        <section class="card search-card no-print master-section hidden" id="masterSec-result">
+          <div class="card-title">🔛 Result On / Off</div>
+          <p id="masterPublishState" class="status-msg"></p>
+          <button id="masterResultOnBtn" class="btn-primary">✅ Result ON (এই ডিভাইসে)</button>
+          <button id="masterResultOffBtn" class="btn-secondary">⛔ Result OFF (এই ডিভাইসে)</button>
+          <p class="status-msg">নোট: এই On/Off শুধু এই ব্রাউজার/ডিভাইসে কাজ করবে। সবার জন্য বদলাতে config.js-এর RESULT_PUBLISHED বদলাতে হবে।</p>
         </section>
       </div>
 
@@ -299,8 +324,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="config.js?v=146"></script>
-<script src="script.js?v=146"></script>
+<script src="config.js?v=147"></script>
+<script src="script.js?v=147"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 <div class="no-print" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;gap:8px"><a href="#admin" style="background:#16955a;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Admin</a><a href="https://sototaprecadet.vercel.app" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Public Site</a></div>
 </body>

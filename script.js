@@ -548,6 +548,7 @@ async function loadData(){
   allRows = (await Promise.all(urls.map(parseOneSheet))).flat();
   if(!allRows.length){
     classSelect.innerHTML = `<option value="">⚠️ ${isBn() ? "লোড ব্যর্থ হয়েছে, নিচে ক্লিক করুন" : "Loading failed, click below"}</option><option value="__retry__">🔄 ${isBn() ? "আবার চেষ্টা করুন" : "Try again"}</option>`;
+    if(typeof masterInit === "function") masterInit(); // নেট না থাকলেও গেট হাজিরা cache থেকে চলবে
     return;
   }
   calculateMeritForAllClasses();
@@ -926,8 +927,9 @@ function masterSummaryRender(){
     return `<div class="master-sum-card"><b>${escHtml(classDisplay(cls))}</b><br>মোট ${rows.length} জন · GPA 5.00: ${gpa5} জন · ফেল: ${fail} জন<br>১ম: ${top ? escHtml(englishOnly(top.r["name"])) + " (" + top.s.totalObtained + ")" : "-"}</div>`;
   }).join("");
 }
+function masterMarkClass(){ const el = $("masterMarkClassSelect"); return el && el.value ? el.value : $("masterClassSelect").value; }
 function masterFillStudents(){
-  const cls = $("masterClassSelect").value;
+  const cls = masterMarkClass();
   const rows = masterRowsFor(cls);
   $("masterStudentSelect").innerHTML = rows.map((r,i) => `<option value="${i}">Roll ${escHtml(r["roll"])} - ${escHtml(englishOnly(r["name"]))}</option>`).join("");
 }
@@ -1004,9 +1006,29 @@ function idPrefill(){
   $("idDob").value = (r["dob"] && r["dob"] !== "N/A") ? r["dob"] : "";
   idPreviewRender();
 }
+let masterCurrentTab = "summary";
+function masterShowSection(key, scroll){
+  masterCurrentTab = key;
+  document.querySelectorAll(".master-section").forEach(sec => sec.classList.toggle("hidden", sec.id !== "masterSec-" + key));
+  document.querySelectorAll("[data-master-tab]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-master-tab") === key));
+  if(key !== "gate" && typeof gateScannerStop === "function" && typeof gateScannerObj !== "undefined" && gateScannerObj) gateScannerStop();
+  if(scroll){ const sec = $("masterSec-" + key); if(sec) sec.scrollIntoView({ behavior:"smooth", block:"start" }); }
+}
+document.querySelectorAll("[data-master-tab]").forEach(btn => btn.addEventListener("click", () => masterShowSection(btn.getAttribute("data-master-tab"), true)));
 function masterInit(){
-  if(!allRows.length) return;
+  masterShowSection(masterCurrentTab || "summary", false);
+  if(!allRows.length){
+    // অফলাইন: cache করা ছাত্র তালিকা থেকে গেট হাজিরার ক্লাস বসানো
+    const cached = (typeof gateStudents === "function") ? gateStudents() : [];
+    const classes = [...new Set(cached.map(r => r["class"]).filter(Boolean))];
+    if(classes.length && $("gateClassSelect")) $("gateClassSelect").innerHTML = classes.map(c => `<option value="${c}">${classDisplay(c)}</option>`).join("");
+    const sum = $("masterSummary");
+    if(sum && !sum.innerHTML) sum.innerHTML = "<p class='status-msg'>নেট নাই — ছাত্র তালিকা cache থেকে আসছে। গেট স্ক্যানার হাজিরা চলবে, বাকি কাজ নেট পেলে হবে।</p>";
+    if(typeof gateReportRender === "function") gateReportRender();
+    return;
+  }
   populateClasses($("masterClassSelect"), true);
+  if($("masterMarkClassSelect")){ populateClasses($("masterMarkClassSelect"), true); $("masterMarkClassSelect").value = $("masterClassSelect").value; }
   populateClasses($("idClassSelect"), false);
   if($("gateClassSelect")) populateClasses($("gateClassSelect"), false);
   gateCacheStudents();
@@ -1026,15 +1048,16 @@ function masterLoginCheck(){
 $("masterBackBtn").addEventListener("click", () => { history.replaceState(null, "", location.pathname); goToPage("searchPage"); });
 $("masterLoginBtn").addEventListener("click", masterLoginCheck);
 $("masterPassword").addEventListener("keydown", e => { if(e.key === "Enter") masterLoginCheck(); });
-$("masterClassSelect").addEventListener("change", masterFillStudents);
+$("masterClassSelect").addEventListener("change", () => { if($("masterMarkClassSelect")) $("masterMarkClassSelect").value = $("masterClassSelect").value; masterFillStudents(); });
+if($("masterMarkClassSelect")) $("masterMarkClassSelect").addEventListener("change", () => { $("masterClassSelect").value = $("masterMarkClassSelect").value; masterFillStudents(); });
 $("masterOfficeBtn").addEventListener("click", () => { $("masterOfficeArea").innerHTML = masterOfficeRender(); });
 $("masterOfficePrintBtn").addEventListener("click", () => masterPrintHTML(masterOfficeRender(), true));
 $("masterMarkSingleBtn").addEventListener("click", () => {
-  const r = masterRowsFor($("masterClassSelect").value)[Number($("masterStudentSelect").value || 0)];
+  const r = masterRowsFor(masterMarkClass())[Number($("masterStudentSelect").value || 0)];
   if(r) masterPrintHTML(`<div class="print-page">${buildReportCardHTML(r)}</div>`, false);
 });
 $("masterMarkAllBtn").addEventListener("click", () => {
-  const rows = masterRowsFor($("masterClassSelect").value);
+  const rows = masterRowsFor(masterMarkClass());
   if(rows.length) masterPrintHTML(rows.map(r => `<div class="print-page">${buildReportCardHTML(r)}</div>`).join(""), false);
 });
 $("masterTestiBtn").addEventListener("click", () => {
@@ -1251,6 +1274,8 @@ async function gateRecordsLoad(){
     try{ Object.assign(gateRecords, JSON.parse(localStorage.getItem("sotota_attendance") || "{}")); }catch(_){}
   }
   gateReportRender();
+  gateSyncStatusRender();
+  gateSyncTry(); // page load-এই জমা হাজিরা পাঠানোর চেষ্টা
 }
 async function gateRecordSave(key, rec){
   gateRecords[key] = rec;
@@ -1279,8 +1304,34 @@ function gateShowResult(r, rec, state){
     (state === "dup"
       ? `<div class="gate-note">⚠️ আজ আগেই হাজিরা হয়ে গেছে (${digits(gateTimeText(rec.ts))})</div>`
       : `<div class="gate-note">✅ হাজিরা হয়ে গেছে। ধন্যবাদ!</div>`) +
-    (birthday ? `<div class="gate-note">🎂 শুভ জন্মদিন!</div>` : "");
+    (birthday ? `<div class="gate-note">🎂 শুভ জন্মদিন!</div>` : "") +
+    gateMissingButtonsHTML(rec);
   box.classList.remove("hidden");
+}
+// ড্রেস/জুতা/প্যান্ট/মোজা না থাকলে গোল দাগ ⭕
+const GATE_MISSING_ITEMS = ["ড্রেস", "জুতা", "প্যান্ট", "মোজা"];
+function gateMissingButtonsHTML(rec){
+  const missing = rec.missing || [];
+  return `<div class="gate-missing-title">কিছু না থাকলে tap করুন (গোল দাগ হবে ⭕):</div>` +
+    `<div class="gate-missing-btns">` +
+    GATE_MISSING_ITEMS.map(item =>
+      `<button type="button" class="gate-missing-btn${missing.includes(item) ? " active" : ""}" data-gate-missing="${item}" data-gate-key="${rec.date}|${rec["class"]}|${rec.roll}">${item} নাই</button>`
+    ).join("") + `</div>` +
+    (missing.length ? `<div class="gate-note gol-dag-note">⭕ গোল দাগ: ${escHtml(missing.join(", "))} নাই</div>` : "");
+}
+async function gateToggleMissing(key, item){
+  const rec = gateRecords[key];
+  if(!rec) return;
+  rec.missing = rec.missing || [];
+  const i = rec.missing.indexOf(item);
+  if(i >= 0) rec.missing.splice(i, 1); else rec.missing.push(item);
+  rec.synced = false; // বদলটা আবার Google Sheet-এ যাবে
+  await gateRecordSave(key, rec);
+  const r = gateFindStudent(rec["class"], rec.roll) || { name: rec.name, "class": rec["class"], roll: rec.roll };
+  gateShowResult(r, rec, "ok");
+  gateReportRender();
+  gateSyncStatusRender();
+  gateSyncTry();
 }
 function gateShowError(msg){
   const box = $("gateResult"); if(!box) return;
@@ -1301,12 +1352,14 @@ async function gateMarkPresent(cls, roll, method){
     gateSpeak("আজ আগেই হাজিরা হয়ে গেছে, " + speakName);
     return { rec: gateRecords[key], duplicate: true };
   }
-  const rec = { date, "class": norm(r["class"]), roll: String(r["roll"]).trim(), name: r["name"], time: gateTimeText(now.getTime()), ts: now.getTime(), method: method || "qr" };
+  const rec = { date, "class": norm(r["class"]), roll: String(r["roll"]).trim(), name: r["name"], time: gateTimeText(now.getTime()), ts: now.getTime(), method: method || "qr", synced: false, missing: [] };
   const ok = await gateRecordSave(key, rec);
   gateShowResult(r, rec, "ok");
   if(!ok) $("gateMsg").textContent = "⚠️ হাজিরা দেখাচ্ছে কিন্তু save হয়নি (জায়গা শেষ)। Backup Download করে রাখুন।";
   gateSpeak((gateIsBirthday(r["dob"], now) ? "শুভ জন্মদিন, " : "ধন্যবাদ, ") + speakName);
   gateReportRender();
+  gateSyncStatusRender();
+  gateSyncTry(); // নেট থাকলে সাথে সাথে Google Sheet-এ যাবে, না থাকলে queue-তে থাকবে
   return { rec, duplicate: false };
 }
 async function gateHandleScan(text){
@@ -1348,6 +1401,52 @@ async function gateScannerStop(){
   $("gateStopBtn").classList.add("hidden");
   $("gateMsg").textContent = "স্ক্যানার বন্ধ আছে।";
 }
+
+// ---- Google Sheet sync (Apps Script web app) ----
+// config.js-এর GATE_SYNC_URL-এ Apps Script-এর URL বসালে sync চালু হবে।
+// নেট না থাকলে হাজিরা IndexedDB queue-তে থাকে (synced:false), নেট পেলেই যায়।
+let gateSyncing = false;
+let gateSyncLastError = "";
+function gateSyncUrl(){ return (typeof GATE_SYNC_URL !== "undefined" && GATE_SYNC_URL) ? String(GATE_SYNC_URL).trim() : ""; }
+function gatePendingKeys(){ return Object.keys(gateRecords).filter(k => gateRecords[k] && !gateRecords[k].synced); }
+function gateSyncStatusRender(){
+  const pending = gatePendingKeys().length;
+  const online = navigator.onLine !== false;
+  let text;
+  if(!gateSyncUrl()) text = "☁️ Sync URL এখনো বসানো নাই — হাজিরা ফোনেই জমা হচ্ছে" + (pending ? " (অপেক্ষা করতেছে " + digits(pending) + "টা)" : "") + "।";
+  else if(gateSyncing) text = "🔄 Online-এ পাঠানো হচ্ছে...";
+  else if(!online) text = "📴 নেট নাই — হাজিরা ফোনে জমা হচ্ছে" + (pending ? ", অপেক্ষা করতেছে " + digits(pending) + "টা" : "") + "। নেট পেলেই নিজে যাবে।";
+  else if(pending) text = "⏳ অপেক্ষা করতেছে " + digits(pending) + "টা" + (gateSyncLastError ? " (" + gateSyncLastError + ")" : "") + " — নেট পেলেই যাবে।";
+  else text = "✅ সব হাজিরা online-এ গেছে।";
+  ["gateSyncStatus", "masterSyncPill"].forEach(id => { const el = $(id); if(el) el.textContent = (id === "masterSyncPill" ? "হাজিরা sync: " : "Sync অবস্থা: ") + text; });
+}
+async function gateSyncTry(){
+  gateSyncStatusRender();
+  if(gateSyncing || !gateSyncUrl() || navigator.onLine === false) return false;
+  const keys = gatePendingKeys();
+  if(!keys.length) return true;
+  gateSyncing = true; gateSyncStatusRender();
+  try{
+    const records = keys.map(k => { const r = gateRecords[k]; return { date: r.date, "class": r["class"], roll: r.roll, name: r.name, time: r.time, missing: (r.missing || []).join(", ") }; });
+    // text/plain = simple request, CORS preflight লাগে না (Apps Script-এর জন্য)
+    const res = await fetch(gateSyncUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ records }) });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    let data = null;
+    try{ data = await res.json(); }catch(e){}
+    if(data && data.ok === false) throw new Error(data.error || "Sheet থেকে ok আসেনি");
+    for(const k of keys){ gateRecords[k].synced = true; gateRecords[k].syncedAt = Date.now(); await gateRecordSave(k, gateRecords[k]); }
+    gateSyncLastError = "";
+    gateSyncing = false; gateSyncStatusRender();
+    return true;
+  }catch(e){
+    gateSyncLastError = "পাঠানো যায়নি, আবার চেষ্টা হবে";
+    gateSyncing = false; gateSyncStatusRender();
+    return false;
+  }
+}
+window.addEventListener("online", () => { gateSyncStatusRender(); gateSyncTry(); });
+window.addEventListener("offline", gateSyncStatusRender);
+
 function gateReportData(date){
   const students = gateStudents();
   const classes = [...new Set(students.map(r => norm(r["class"])).filter(Boolean))];
@@ -1371,7 +1470,11 @@ function gateReportRender(){
     data.map(d => `<div class="gate-report-class"><h3>${escHtml(classDisplay(d.cls))} — উপস্থিত ${digits(d.present.length)} জন, অনুপস্থিত ${digits(d.absent)} জন (মোট ${digits(d.total)})</h3>` +
       (d.present.length
         ? `<div class="table-scroll"><table class="office-table"><thead><tr><th>রোল</th><th>নাম</th><th>সময়</th></tr></thead><tbody>` +
-          d.present.map(rec => `<tr><td>${digits(rec.roll)}</td><td>${escHtml(rec.name)}</td><td>${digits(rec.time)}</td></tr>`).join("") +
+          d.present.map(rec => {
+            const missing = rec.missing || [];
+            const key = date + "|" + d.cls + "|" + rec.roll;
+            return `<tr><td>${digits(rec.roll)}</td><td>${missing.length ? `<span class="gol-dag">⭕</span> ` : ""}${escHtml(rec.name)}${missing.length ? `<br><small class="gol-dag-note">${escHtml(missing.join(", "))} নাই</small>` : ""}</td><td>${digits(rec.time)}${date === gateToday() ? ` <button type="button" class="gate-edit-btn" data-gate-edit="${key}" title="ড্রেস/জুতা/প্যান্ট/মোজা ঠিক করুন">✏️</button>` : ""}</td></tr>`;
+          }).join("") +
           `</tbody></table></div>`
         : `<p class="status-msg">এই তারিখে কেউ হাজিরা দেয়নি।</p>`) +
       `</div>`).join("");
@@ -1379,12 +1482,13 @@ function gateReportRender(){
 function gateCsvDownload(){
   const date = ($("gateDateInput") && $("gateDateInput").value) || gateToday();
   const students = gateStudents();
-  const lines = [["Date", "Class", "Roll", "Name", "Status", "Time"]];
+  const lines = [["Date", "Class", "Roll", "Name", "Status", "Time", "Gol Dag", "Missing"]];
   students.slice()
     .sort((a, b) => norm(a["class"]).localeCompare(norm(b["class"])) || (parseInt(a["roll"]) || 999) - (parseInt(b["roll"]) || 999))
     .forEach(r => {
       const rec = gateRecords[date + "|" + norm(r["class"]) + "|" + String(r["roll"]).trim()];
-      lines.push([date, idClassLabel(r["class"]), r["roll"], r["name"], rec ? "Present" : "Absent", rec ? rec.time : ""]);
+      const missing = (rec && rec.missing) || [];
+      lines.push([date, idClassLabel(r["class"]), r["roll"], r["name"], rec ? "Present" : "Absent", rec ? rec.time : "", missing.length ? "⭕" : "", missing.join(", ")]);
     });
   const csv = "﻿" + lines.map(row => row.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -1396,6 +1500,21 @@ if($("gateStartBtn")){
   $("gateDateInput").value = gateToday();
   if($("gateClassSelect") && allRows.length) populateClasses($("gateClassSelect"), false);
   gateRecordsLoad();
+  gateSyncStatusRender();
+  if($("gateResult")) $("gateResult").addEventListener("click", e => {
+    const btn = e.target.closest("[data-gate-missing]");
+    if(btn) gateToggleMissing(btn.getAttribute("data-gate-key"), btn.getAttribute("data-gate-missing"));
+  });
+  if($("gateReport")) $("gateReport").addEventListener("click", e => {
+    const btn = e.target.closest("[data-gate-edit]");
+    if(!btn) return;
+    const rec = gateRecords[btn.getAttribute("data-gate-edit")];
+    if(!rec) return;
+    const r = gateFindStudent(rec["class"], rec.roll) || { name: rec.name, "class": rec["class"], roll: rec.roll };
+    gateShowResult(r, rec, "ok");
+    $("gateResult").scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+  if($("gateSyncBtn")) $("gateSyncBtn").addEventListener("click", async () => { const ok = await gateSyncTry(); if(!gateSyncUrl()) $("gateMsg").textContent = "⚠️ Sync URL এখনো বসানো নাই (config.js-এর GATE_SYNC_URL)। হাজিরা ফোনে জমা আছে।"; else if(ok && !gatePendingKeys().length) $("gateMsg").textContent = "✅ সব হাজিরা online-এ গেছে।"; });
   $("gateStartBtn").addEventListener("click", gateScannerStart);
   $("gateStopBtn").addEventListener("click", gateScannerStop);
   $("gateManualBtn").addEventListener("click", async () => {
@@ -1423,7 +1542,7 @@ if($("gateStartBtn")){
         const rec = data[k];
         if(rec && rec.date && rec["class"] && rec.roll && !gateRecords[k]){ await gateRecordSave(k, rec); n++; }
       }
-      gateReportRender();
+      gateReportRender(); gateSyncStatusRender(); gateSyncTry();
       $("gateBackupMsg").textContent = "✅ Backup থেকে " + n + "টা নতুন হাজিরা যোগ হয়েছে। মোট: " + Object.keys(gateRecords).length + "টা।";
     }catch(err){ $("gateBackupMsg").textContent = "⚠️ Backup file-টা ঠিক নাই।"; }
     e.target.value = "";
