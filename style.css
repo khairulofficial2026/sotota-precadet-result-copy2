@@ -550,3 +550,23 @@ select.input{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://ww
 .teacher-id-card .id-name{font-size:11.5px;margin:.4mm 0 .8mm;}
 .teacher-id-card .id-sign{bottom:1mm;}
 .teacher-id-card .id-sign img{height:5mm;}
+
+/* Gate Scanner হাজিরা */
+.gate-scanner{max-width:420px;margin:14px auto;border-radius:14px;overflow:hidden;background:#000;}
+.gate-scanner video{width:100%!important;height:auto!important;}
+.gate-result{margin:16px 0;padding:18px 14px;border-radius:16px;background:#eef7ea;border:2px solid #16955a;text-align:center;}
+.gate-result.dup{background:#fff8e1;border-color:#e6a817;}
+.gate-result.err{background:#fdecea;border-color:#d0283d;}
+.gate-result .gate-photo{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid #16955a;background:#f3f3f3;}
+.gate-result .gate-photo-empty{width:130px;height:130px;border-radius:50%;border:4px solid #16955a;background:#f3f3f3;display:flex;align-items:center;justify-content:center;margin:0 auto;color:#999;font-weight:800;letter-spacing:1px;}
+.gate-result .gate-name{font-size:1.7rem;font-weight:800;color:#17365d;margin:10px 0 4px;line-height:1.25;}
+.gate-result .gate-meta{font-size:1.15rem;font-weight:700;}
+.gate-result .gate-time{font-size:1.35rem;font-weight:800;color:#16955a;margin-top:6px;}
+.gate-result .gate-note{font-size:1.1rem;font-weight:700;margin-top:6px;}
+.gate-report-class{margin:14px 0;}
+.gate-report-class h3{margin:0 0 6px;color:#17365d;}
+.id-qr{position:absolute;right:2.5mm;bottom:4.2mm;width:13mm;height:13mm;background:#fff;padding:.7mm;border:1px solid #ccc;}
+.id-qr img{width:100%;height:100%;display:block;}
+.id-qr-label{position:absolute;right:2.5mm;bottom:1.2mm;width:13mm;text-align:center;font-size:5.5px;font-weight:800;letter-spacing:.4px;color:#17365d;}
+.student-id-card .id-foot-bar{right:17mm;width:16mm;}
+.student-id-card .id-details{padding-right:17mm;}

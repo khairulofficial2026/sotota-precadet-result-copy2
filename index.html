@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>সততা প্রি ক্যাডেট স্কুল | ফলাফল পোর্টাল</title>
 <link rel="preload" href="SolaimanLipi.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=145">
+<link rel="stylesheet" href="style.css?v=146">
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
@@ -174,6 +174,34 @@
           <div id="masterOfficeArea" class="master-office"></div>
         </section>
 
+        <section class="card search-card no-print" id="gateSection">
+          <div class="card-title">🚪 গেট স্ক্যানার হাজিরা</div>
+          <p class="status-msg">ছাত্রের ID card-এর QR ক্যামেরায় ধরলেই হাজিরা হয়ে যাবে। হাজিরা এই ফোন/ব্রাউজারেই save থাকবে, নেট না থাকলেও (page একবার load হওয়ার পর) চলবে।</p>
+          <div id="gateScanner" class="gate-scanner hidden"></div>
+          <button id="gateStartBtn" class="btn-primary">📷 স্ক্যানার চালু করুন</button>
+          <button id="gateStopBtn" class="btn-secondary hidden">⏹️ স্ক্যানার বন্ধ করুন</button>
+          <p id="gateMsg" class="status-msg"></p>
+          <div id="gateResult" class="gate-result hidden"></div>
+          <hr style="margin:22px 0">
+          <div class="card-title">⌨️ হাতে হাজিরা (QR না থাকলে)</div>
+          <label class="field-label" for="gateClassSelect">Class</label>
+          <select id="gateClassSelect" class="input"><option value="">Loading...</option></select>
+          <label class="field-label" for="gateRollInput">Roll</label>
+          <input id="gateRollInput" class="input" type="number" inputmode="numeric" placeholder="Roll নম্বর">
+          <button id="gateManualBtn" class="btn-primary">✅ হাজিরা দিন</button>
+          <hr style="margin:22px 0">
+          <div class="card-title">📅 হাজিরা Report</div>
+          <label class="field-label" for="gateDateInput">তারিখ</label>
+          <input id="gateDateInput" class="input" type="date">
+          <button id="gateReportBtn" class="btn-primary">📋 Report দেখুন</button>
+          <button id="gateCsvBtn" class="btn-secondary">⬇️ CSV Download</button>
+          <div id="gateReport" class="master-office"></div>
+          <button id="gateBackupBtn" class="btn-secondary">⬇️ হাজিরার Backup Download</button>
+          <label class="field-label" for="gateRestoreInput">Backup Upload (অন্য ফোন থেকে আনা)</label>
+          <input id="gateRestoreInput" class="input" type="file" accept=".json,application/json">
+          <p id="gateBackupMsg" class="status-msg"></p>
+        </section>
+
         <section class="card search-card no-print">
           <div class="card-title">🖨️ Marksheet Print</div>
           <label class="field-label" for="masterStudentSelect">Student (selected class)</label>
@@ -223,7 +251,7 @@
           <button id="idPhotoBackupBtn" class="btn-secondary">⬇️ ছবির Backup Download</button>
           <label class="field-label" for="idPhotoRestore">Backup Upload (অন্য ফোন থেকে আনা)</label>
           <input id="idPhotoRestore" class="input" type="file" accept=".json,application/json">
-          <p class="status-msg">সবার কার্ডে ছবি আসবে যাদের ছবি save করা আছে; বাকিদের জায়গায় ফাঁকা ছবির ঘর থাকবে।</p>
+          <p class="status-msg">সবার কার্ডে ছবি আসবে যাদের ছবি save করা আছে; বাকিদের জায়গায় ফাঁকা ছবির ঘর থাকবে। কার্ডের নিচে গেট স্ক্যানারের QR-ও থাকবে।</p>
         </section>
 
         <section class="card search-card no-print">
@@ -269,8 +297,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=145"></script>
-<script src="script.js?v=145"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js?v=146"></script>
+<script src="script.js?v=146"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 <div class="no-print" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;gap:8px"><a href="#admin" style="background:#16955a;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Admin</a><a href="https://sototaprecadet.vercel.app" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:24px;text-decoration:none;font-weight:bold">Public Site</a></div>
 </body>

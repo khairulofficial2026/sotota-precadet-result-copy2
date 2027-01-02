@@ -947,6 +947,19 @@ function masterPrintHTML(html, landscape){
 }
 // ---- ID Card ----
 function idClassLabel(cls){ const m = {"play":"Play","nursery":"Nursery","cadet-1":"Cadet-1","cadet-2":"Cadet-2","cadet-3":"Cadet-3","cadet-4":"Cadet-4","cadet-5":"Cadet-5"}; return m[norm(cls)] || englishOnly(cls) || cls; }
+function gateQrText(cls, roll){ return "SOTOTA|" + norm(cls) + "|" + String(roll || "").trim(); }
+function gateQrImgHTML(cls, roll){
+  const text = gateQrText(cls, roll);
+  let src = "";
+  try{
+    if(typeof qrcode === "function"){
+      const qr = qrcode(0, "M"); qr.addData(text); qr.make();
+      src = qr.createDataURL(6, 4);
+    }
+  }catch(e){}
+  if(!src) src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=" + encodeURIComponent(text);
+  return `<div class="id-qr"><img src="${src}" alt="QR"></div><div class="id-qr-label">GATE SCAN</div>`;
+}
 function idRows(){ return masterRowsFor($("idClassSelect").value); }
 function idCurrentRow(){ return idRows()[Number($("idStudentSelect").value || 0)] || null; }
 function buildIdCardHTML(r, vals){
@@ -959,7 +972,7 @@ function buildIdCardHTML(r, vals){
   const address = v.address || "";
   const mobile = v.mobile || "";
   const session = v.session || $("idSession").value || "2027";
-  return `<div class="id-card">
+  return `<div class="id-card student-id-card">
     <div class="id-head"><div class="id-school">SOTOTA PRE-CADET SCHOOL</div><div class="id-addr">Nolin Bazar, Gopalpur, Tangail</div></div>
     <div class="id-strip"><span>Session: ${escHtml(session)}</span><span>Mobile: 01718-813251</span></div>
     <div class="id-photo-wrap"><div class="id-curve"></div><div class="id-photo">${photo ? `<img src="${photo}" alt="">` : `<span class="id-photo-empty">PHOTO</span>`}</div><img class="id-logo" src="logo-transparent.png" alt=""></div>
@@ -973,6 +986,7 @@ function buildIdCardHTML(r, vals){
       <div><span>Mobile</span><b>- ${escHtml(mobile)}</b></div>
     </div>
     <div class="id-foot"><div class="id-sign"><img src="sign-principal.png" alt=""><span>PRINCIPAL</span></div><div class="id-foot-bar"></div></div>
+    ${gateQrImgHTML(r["class"], r["roll"])}
   </div>`;
 }
 function idFormVals(){ return { name:$("idName").value, father:$("idFather").value, mother:$("idMother").value, dob:$("idDob").value, address:$("idAddress").value, mobile:$("idMobile").value, session:$("idSession").value }; }
@@ -994,6 +1008,8 @@ function masterInit(){
   if(!allRows.length) return;
   populateClasses($("masterClassSelect"), true);
   populateClasses($("idClassSelect"), false);
+  if($("gateClassSelect")) populateClasses($("gateClassSelect"), false);
+  gateCacheStudents();
   masterSummaryRender(); masterFillStudents(); idFillStudents(); masterPublishText();
   const rows = classFiveRows();
   $("masterTestiStudent").innerHTML = rows.map((r,i) => `<option value="${i}">Roll ${escHtml(r["roll"])} - ${escHtml(englishOnly(r["name"]))}</option>`).join("");
@@ -1147,5 +1163,269 @@ if($("teacherSelect")){
     const list = teacherListLoad();
     if(!list.length){ $("teacherMsg").textContent = "আগে Teacher save করুন, তারপর সবার print হবে।"; return; }
     masterPrintHTML(`<div class="id-grid">${list.map(t => buildTeacherIdCardHTML(t)).join("")}</div>`, false);
+  });
+}
+
+// ============ Gate Scanner হাজিরা (#master) ============
+// QR format: SOTOTA|<class>|<roll>  (ID card-এর নিচে ছাপা থাকে)
+// হাজিরা এই ডিভাইসের IndexedDB-তে থাকে; ছাত্র তালিকা localStorage-এ cache
+// থাকে বলে page একবার load হওয়ার পর নেট ছাড়াও scan চলবে।
+const gateRecords = {}; // "YYYY-MM-DD|class|roll" -> {date,class,roll,name,time,ts,method}
+let gateScannerObj = null;
+let gateLastScan = { text:"", at:0 };
+
+function gateToday(d){
+  d = d || new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function gateTimeText(ts){
+  const d = new Date(ts);
+  let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+  return h + ":" + String(d.getMinutes()).padStart(2, "0") + " " + ap;
+}
+function gateStudents(){
+  if(allRows && allRows.length) return allRows;
+  try{ return JSON.parse(localStorage.getItem("sotota_gate_students") || "[]"); }catch(e){ return []; }
+}
+function gateCacheStudents(){
+  if(!allRows || !allRows.length) return;
+  try{
+    const slim = allRows.map(r => ({
+      "class": r["class"], "roll": r["roll"], "name": r["name"], "dob": r["dob"] || "",
+      "father's name": r["father's name"] || "", "mother's name": r["mother's name"] || ""
+    }));
+    localStorage.setItem("sotota_gate_students", JSON.stringify(slim));
+  }catch(e){}
+}
+function gateFindStudent(cls, roll){
+  const c = norm(cls), rl = String(roll || "").trim();
+  return gateStudents().find(r => norm(r["class"]) === c && String(r["roll"]).trim() === rl) || null;
+}
+function gateParseQr(text){
+  const raw = String(text || "").trim();
+  const parts = raw.split("|").map(s => s.trim());
+  if(parts.length >= 3 && parts[0].toUpperCase() === "SOTOTA" && parts[1] && parts[2]){
+    return { cls: norm(parts[1]), roll: parts[2] };
+  }
+  return null;
+}
+function gateIsBirthday(dob, today){
+  if(!dob || dob === "N/A") return false;
+  today = today || new Date();
+  const s = String(dob).trim();
+  let day = 0, month = 0, m;
+  if((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/))){ day = +m[1]; month = +m[2]; }
+  else if((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){ month = +m[2]; day = +m[3]; }
+  else return false;
+  return day === today.getDate() && month === today.getMonth() + 1;
+}
+function gateSpeak(text){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "bn-BD"; u.rate = 0.95;
+    const v = speechSynthesis.getVoices().find(v => /^bn/i.test(v.lang));
+    if(v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+function gateDbOpen(){
+  return new Promise((res, rej) => {
+    const q = indexedDB.open("sotota_attendance", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("records");
+    q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+  });
+}
+async function gateRecordsLoad(){
+  try{
+    const db = await gateDbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction("records", "readonly");
+      const st = tx.objectStore("records");
+      const keys = st.getAllKeys(), vals = st.getAll();
+      tx.oncomplete = () => { keys.result.forEach((k, i) => gateRecords[k] = vals.result[i]); res(); };
+      tx.onerror = () => rej(tx.error);
+    });
+  }catch(e){
+    try{ Object.assign(gateRecords, JSON.parse(localStorage.getItem("sotota_attendance") || "{}")); }catch(_){}
+  }
+  gateReportRender();
+}
+async function gateRecordSave(key, rec){
+  gateRecords[key] = rec;
+  try{
+    const db = await gateDbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction("records", "readwrite");
+      tx.objectStore("records").put(rec, key);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+    return true;
+  }catch(e){
+    try{ localStorage.setItem("sotota_attendance", JSON.stringify(gateRecords)); return true; }catch(_){ return false; }
+  }
+}
+function gateShowResult(r, rec, state){
+  const box = $("gateResult"); if(!box) return;
+  const photo = masterPhotos[norm(r["class"]) + "|" + r["roll"]] || "";
+  const birthday = gateIsBirthday(r["dob"]);
+  box.className = "gate-result" + (state === "dup" ? " dup" : "");
+  box.innerHTML =
+    (photo ? `<img class="gate-photo" src="${photo}" alt="">` : `<div class="gate-photo-empty">PHOTO</div>`) +
+    `<div class="gate-name">${escHtml(r["name"])}</div>` +
+    `<div class="gate-meta">${escHtml(classDisplay(r["class"]))} · রোল ${digits(r["roll"])}</div>` +
+    `<div class="gate-time">🕐 ${digits(gateTimeText(rec.ts))}</div>` +
+    (state === "dup"
+      ? `<div class="gate-note">⚠️ আজ আগেই হাজিরা হয়ে গেছে (${digits(gateTimeText(rec.ts))})</div>`
+      : `<div class="gate-note">✅ হাজিরা হয়ে গেছে। ধন্যবাদ!</div>`) +
+    (birthday ? `<div class="gate-note">🎂 শুভ জন্মদিন!</div>` : "");
+  box.classList.remove("hidden");
+}
+function gateShowError(msg){
+  const box = $("gateResult"); if(!box) return;
+  box.className = "gate-result err";
+  box.innerHTML = `<div class="gate-note">⚠️ ${escHtml(msg)}</div>`;
+  box.classList.remove("hidden");
+}
+async function gateMarkPresent(cls, roll, method){
+  const r = gateFindStudent(cls, roll);
+  if(!r){ gateShowError("এই ছাত্র পাওয়া যায়নি (Class: " + cls + ", Roll: " + roll + ")। কার্ডটা ঠিক আছে কিনা দেখুন।"); gateSpeak("দুঃখিত, ছাত্র পাওয়া যায়নি"); return null; }
+  const now = new Date();
+  const date = gateToday(now);
+  const key = date + "|" + norm(r["class"]) + "|" + String(r["roll"]).trim();
+  const nameBn = String(r["name"] || "").replace(/[A-Za-z()]/g, " ").replace(/\s+/g, " ").trim();
+  const speakName = nameBn || englishOnly(r["name"]);
+  if(gateRecords[key]){
+    gateShowResult(r, gateRecords[key], "dup");
+    gateSpeak("আজ আগেই হাজিরা হয়ে গেছে, " + speakName);
+    return { rec: gateRecords[key], duplicate: true };
+  }
+  const rec = { date, "class": norm(r["class"]), roll: String(r["roll"]).trim(), name: r["name"], time: gateTimeText(now.getTime()), ts: now.getTime(), method: method || "qr" };
+  const ok = await gateRecordSave(key, rec);
+  gateShowResult(r, rec, "ok");
+  if(!ok) $("gateMsg").textContent = "⚠️ হাজিরা দেখাচ্ছে কিন্তু save হয়নি (জায়গা শেষ)। Backup Download করে রাখুন।";
+  gateSpeak((gateIsBirthday(r["dob"], now) ? "শুভ জন্মদিন, " : "ধন্যবাদ, ") + speakName);
+  gateReportRender();
+  return { rec, duplicate: false };
+}
+async function gateHandleScan(text){
+  const now = Date.now();
+  if(text === gateLastScan.text && now - gateLastScan.at < 4000) return; // একই কার্ড বারবার পড়া আটকানো
+  gateLastScan = { text, at: now };
+  const parsed = gateParseQr(text);
+  if(!parsed){ gateShowError("এই QR-টা স্কুলের ID card-এর না।"); return; }
+  await gateMarkPresent(parsed.cls, parsed.roll, "qr");
+}
+async function gateScannerStart(){
+  const msg = $("gateMsg");
+  if(typeof Html5Qrcode === "undefined"){
+    msg.textContent = "⚠️ Scanner load হয়নি (নেট লাগতে পারে)। নিচে হাতে Class + Roll দিয়ে হাজিরা দিন।";
+    return;
+  }
+  try{
+    $("gateScanner").classList.remove("hidden");
+    gateScannerObj = new Html5Qrcode("gateScanner");
+    await gateScannerObj.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      decoded => { gateHandleScan(decoded); },
+      () => {}
+    );
+    $("gateStartBtn").classList.add("hidden");
+    $("gateStopBtn").classList.remove("hidden");
+    msg.textContent = "📷 ক্যামেরা চালু আছে — ID card-এর QR ধরুন।";
+  }catch(e){
+    $("gateScanner").classList.add("hidden");
+    msg.textContent = "⚠️ ক্যামেরা চালু হয়নি। ক্যামেরার অনুমতি দিন, না হলে নিচে হাতে Class + Roll দিয়ে হাজিরা দিন।";
+  }
+}
+async function gateScannerStop(){
+  try{ if(gateScannerObj) await gateScannerObj.stop(); }catch(e){}
+  gateScannerObj = null;
+  $("gateScanner").classList.add("hidden");
+  $("gateStartBtn").classList.remove("hidden");
+  $("gateStopBtn").classList.add("hidden");
+  $("gateMsg").textContent = "স্ক্যানার বন্ধ আছে।";
+}
+function gateReportData(date){
+  const students = gateStudents();
+  const classes = [...new Set(students.map(r => norm(r["class"])).filter(Boolean))];
+  return classes.map(cls => {
+    const rows = students.filter(r => norm(r["class"]) === cls);
+    const present = rows
+      .map(r => gateRecords[date + "|" + cls + "|" + String(r["roll"]).trim()])
+      .filter(Boolean)
+      .sort((a, b) => a.ts - b.ts);
+    return { cls, total: rows.length, present, absent: rows.length - present.length };
+  });
+}
+function gateReportRender(){
+  const box = $("gateReport"); if(!box) return;
+  const date = ($("gateDateInput") && $("gateDateInput").value) || gateToday();
+  const data = gateReportData(date);
+  if(!data.length){ box.innerHTML = "<p class='status-msg'>ছাত্র তালিকা এখনো load হয়নি।</p>"; return; }
+  const totalPresent = data.reduce((s, d) => s + d.present.length, 0);
+  const totalStudents = data.reduce((s, d) => s + d.total, 0);
+  box.innerHTML = `<p class="status-msg"><b>${digits(date)}</b> · উপস্থিত ${digits(totalPresent)} / ${digits(totalStudents)} জন</p>` +
+    data.map(d => `<div class="gate-report-class"><h3>${escHtml(classDisplay(d.cls))} — উপস্থিত ${digits(d.present.length)} জন, অনুপস্থিত ${digits(d.absent)} জন (মোট ${digits(d.total)})</h3>` +
+      (d.present.length
+        ? `<div class="table-scroll"><table class="office-table"><thead><tr><th>রোল</th><th>নাম</th><th>সময়</th></tr></thead><tbody>` +
+          d.present.map(rec => `<tr><td>${digits(rec.roll)}</td><td>${escHtml(rec.name)}</td><td>${digits(rec.time)}</td></tr>`).join("") +
+          `</tbody></table></div>`
+        : `<p class="status-msg">এই তারিখে কেউ হাজিরা দেয়নি।</p>`) +
+      `</div>`).join("");
+}
+function gateCsvDownload(){
+  const date = ($("gateDateInput") && $("gateDateInput").value) || gateToday();
+  const students = gateStudents();
+  const lines = [["Date", "Class", "Roll", "Name", "Status", "Time"]];
+  students.slice()
+    .sort((a, b) => norm(a["class"]).localeCompare(norm(b["class"])) || (parseInt(a["roll"]) || 999) - (parseInt(b["roll"]) || 999))
+    .forEach(r => {
+      const rec = gateRecords[date + "|" + norm(r["class"]) + "|" + String(r["roll"]).trim()];
+      lines.push([date, idClassLabel(r["class"]), r["roll"], r["name"], rec ? "Present" : "Absent", rec ? rec.time : ""]);
+    });
+  const csv = "﻿" + lines.map(row => row.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "sotota-hajira-" + date + ".csv"; a.click();
+  URL.revokeObjectURL(a.href);
+}
+if($("gateStartBtn")){
+  $("gateDateInput").value = gateToday();
+  if($("gateClassSelect") && allRows.length) populateClasses($("gateClassSelect"), false);
+  gateRecordsLoad();
+  $("gateStartBtn").addEventListener("click", gateScannerStart);
+  $("gateStopBtn").addEventListener("click", gateScannerStop);
+  $("gateManualBtn").addEventListener("click", async () => {
+    const cls = $("gateClassSelect").value, roll = $("gateRollInput").value.trim();
+    if(!cls || !roll){ gateShowError("Class আর Roll দিন।"); return; }
+    const out = await gateMarkPresent(cls, roll, "manual");
+    if(out && !out.duplicate) $("gateRollInput").value = "";
+  });
+  $("gateRollInput").addEventListener("keydown", e => { if(e.key === "Enter") $("gateManualBtn").click(); });
+  $("gateReportBtn").addEventListener("click", gateReportRender);
+  $("gateDateInput").addEventListener("change", gateReportRender);
+  $("gateCsvBtn").addEventListener("click", gateCsvDownload);
+  $("gateBackupBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(gateRecords)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "sotota-hajira-backup.json"; a.click();
+    URL.revokeObjectURL(a.href);
+    $("gateBackupMsg").textContent = "Backup download হয়েছে: মোট " + Object.keys(gateRecords).length + "টা হাজিরা।";
+  });
+  $("gateRestoreInput").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0]; if(!file) return;
+    try{
+      const data = JSON.parse(await file.text()); let n = 0;
+      for(const k of Object.keys(data)){
+        const rec = data[k];
+        if(rec && rec.date && rec["class"] && rec.roll && !gateRecords[k]){ await gateRecordSave(k, rec); n++; }
+      }
+      gateReportRender();
+      $("gateBackupMsg").textContent = "✅ Backup থেকে " + n + "টা নতুন হাজিরা যোগ হয়েছে। মোট: " + Object.keys(gateRecords).length + "টা।";
+    }catch(err){ $("gateBackupMsg").textContent = "⚠️ Backup file-টা ঠিক নাই।"; }
+    e.target.value = "";
   });
 }
