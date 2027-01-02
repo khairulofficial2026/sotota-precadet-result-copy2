@@ -227,4 +227,4 @@ const SERIAL_CODES_SIZE  =14;
 // এখানে Apps Script-এর web app URL বসালেই sync চালু হবে।
 // খালি থাকলে হাজিরা শুধু ফোনেই জমা হবে, নেট পেলে পাঠানোর queue থাকবে।
 // ================================
-const GATE_SYNC_URL = "";
+const GATE_SYNC_URL = "https://script.google.com/macros/s/AKfycbxtZX6RXmiFmxK66iGHehctNWSCiLRtMO2s-ECMB_LlhWiDvTVC5vfK8oJ_MmxHy1ch/exec";
