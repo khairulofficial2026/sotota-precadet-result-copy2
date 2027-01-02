@@ -1,13 +1,13 @@
-// Sotota copy2 service worker v147
+// Sotota copy2 service worker v148
 // একবার online-এ load হলেই page + library cache হয়ে যায়;
 // পরে নেট না থাকলেও Master Admin খুলবে, গেট স্ক্যানার চলবে।
-const C = 'sotota-v147';
+const C = 'sotota-v148';
 const PRECACHE = [
   './',
   './index.html',
-  './style.css?v=147',
-  './config.js?v=147',
-  './script.js?v=147',
+  './style.css?v=148',
+  './config.js?v=148',
+  './script.js?v=148',
   './manifest.json',
   './logo.png',
   './logo-transparent.png',

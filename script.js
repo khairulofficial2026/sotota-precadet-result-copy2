@@ -892,7 +892,54 @@ loadData();
 
 // ============ Master Admin (#master) ============
 const masterPhotos = {}; // "class|roll" -> dataURL (saved in IndexedDB on this browser)
-function idPhotoKey(r){ return norm(r["class"]) + "|" + r["roll"]; }
+// ---- ২০২৭ promoted class (শুধু Gate Scanner, Student ID Card, সারসংক্ষেপ) ----
+// পুরনো ২০২৬ result (marksheet/office copy/testimonial/public search) আগের
+// class/roll-এই থাকে। Cadet-5 চলে গেছে; বাকিরা এক class উপরে, নতুন Play ফাঁকা।
+// নতুন roll = আগের class-এর merit অনুযায়ী (merit 1 = roll 1, নম্বর নাই যাদের তারা শেষে)।
+const PROMOTED_CLASSES = ["play", "nursery", "cadet-1", "cadet-2", "cadet-3", "cadet-4", "cadet-5"];
+const PROMOTION_MAP = { "play":"nursery", "nursery":"cadet-1", "cadet-1":"cadet-2", "cadet-2":"cadet-3", "cadet-3":"cadet-4", "cadet-4":"cadet-5" };
+function canonicalClass(cls){
+  const n = norm(cls);
+  if(n === "play" || n.includes("প্লে")) return "play";
+  if(n === "nursery" || n.includes("নার্সার")) return "nursery";
+  const m = n.match(/cadet[- ]?([1-5])/) || n.match(/ক্যাডেট\s*(ওয়ান|টু|থ্রি|ফোর|ফাইভ)/);
+  if(m){
+    const bn = { "ওয়ান":"1", "টু":"2", "থ্রি":"3", "ফোর":"4", "ফাইভ":"5" };
+    return "cadet-" + (bn[m[1]] || m[1]);
+  }
+  return n;
+}
+function promotedRows(){
+  const out = [];
+  Object.keys(PROMOTION_MAP).forEach(oldCls => {
+    const rows = allRows.filter(r => canonicalClass(r["class"]) === oldCls);
+    const info = rows.map(r => {
+      const merit = studentMeritData[norm(r["class"])] ? studentMeritData[norm(r["class"])][r["roll"]] : null;
+      return { r, noMarks: computeStudent(r).noMarks, rank: merit ? merit.rank : null };
+    });
+    info.sort((a, b) => {
+      if(a.noMarks !== b.noMarks) return a.noMarks ? 1 : -1; // নম্বর নাই যাদের তারা শেষে
+      const ra = a.rank == null ? 9999 : a.rank, rb = b.rank == null ? 9999 : b.rank;
+      if(ra !== rb) return ra - rb;
+      return (parseInt(a.r["roll"]) || 999) - (parseInt(b.r["roll"]) || 999);
+    });
+    info.forEach((it, i) => out.push(Object.assign({}, it.r, {
+      "class": PROMOTION_MAP[oldCls], "roll": String(i + 1),
+      "_oldClass": oldCls, "_oldClassRaw": it.r["class"], "_oldRoll": it.r["roll"], "_promoted": true
+    })));
+  });
+  return out.sort((a, b) =>
+    PROMOTED_CLASSES.indexOf(a["class"]) - PROMOTED_CLASSES.indexOf(b["class"]) ||
+    (parseInt(a["roll"]) || 999) - (parseInt(b["roll"]) || 999));
+}
+function promotedRowsFor(cls){ return promotedRows().filter(r => norm(r["class"]) === norm(cls)); }
+function populatePromotedClasses(sel){
+  if(!sel) return;
+  sel.innerHTML = PROMOTED_CLASSES.map(c => `<option value="${c}">${classDisplay(c)}</option>`).join("");
+}
+// Save করা ছবি পুরনো class|roll দিয়ে save আছে — promoted ছাত্রের ক্ষেত্রেও ওই key-তেই খুঁজতে হবে
+function idPhotoKey(r){ return norm(r["_oldClassRaw"] || r["class"]) + "|" + (r["_oldRoll"] || r["roll"]); }
+function idPhotoFor(r){ return masterPhotos[idPhotoKey(r)] || masterPhotos[norm(r["class"]) + "|" + r["roll"]] || ""; }
 function idPhotoStatus(msg){ const el=$("idPhotoMsg"); if(el) el.textContent = msg || ("Save করা ছবি: " + Object.keys(masterPhotos).length + " জন। ছবি এই ফোন/ব্রাউজারেই save থাকে; অন্য ফোনে নিতে Backup Download করে ওই ফোনে Backup Upload করুন।"); }
 function idbOpen(){ return new Promise((res,rej)=>{ const q=indexedDB.open("sotota_id_photos",1); q.onupgradeneeded=()=>q.result.createObjectStore("photos"); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
 async function idPhotosLoad(){
@@ -918,13 +965,13 @@ function masterPublishText(){
 }
 function masterSummaryRender(){
   const box = $("masterSummary"); if(!box || !allRows.length) return;
-  const classes = [...new Set(allRows.map(r => r["class"]).filter(Boolean))];
-  box.innerHTML = classes.map(cls => {
-    const rows = masterRowsFor(cls);
+  // ২০২৭ নতুন class অনুযায়ী count (GPA/ফেল/১ম আগের result থেকেই)
+  box.innerHTML = PROMOTED_CLASSES.map(cls => {
+    const rows = promotedRowsFor(cls);
     let gpa5 = 0, fail = 0, top = null;
     rows.forEach(r => { const s = computeStudent(r); if(!s.noMarks && s.avgGPA >= 5) gpa5++; if(s.failCount > 0) fail++;
       if(!s.noMarks && (!top || s.avgGPA > top.s.avgGPA || (s.avgGPA === top.s.avgGPA && s.totalObtained > top.s.totalObtained))) top = { r, s }; });
-    return `<div class="master-sum-card"><b>${escHtml(classDisplay(cls))}</b><br>মোট ${rows.length} জন · GPA 5.00: ${gpa5} জন · ফেল: ${fail} জন<br>১ম: ${top ? escHtml(englishOnly(top.r["name"])) + " (" + top.s.totalObtained + ")" : "-"}</div>`;
+    return `<div class="master-sum-card"><b>${escHtml(classDisplay(cls))}</b><br>মোট ${rows.length} জন${rows.length ? ` · GPA 5.00: ${gpa5} জন · ফেল: ${fail} জন<br>১ম: ${top ? escHtml(englishOnly(top.r["name"])) + " (" + top.s.totalObtained + ")" : "-"}` : "<br>এখনো ছাত্র নাই"}</div>`;
   }).join("");
 }
 function masterMarkClass(){ const el = $("masterMarkClassSelect"); return el && el.value ? el.value : $("masterClassSelect").value; }
@@ -962,10 +1009,10 @@ function gateQrImgHTML(cls, roll){
   if(!src) src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=" + encodeURIComponent(text);
   return `<div class="id-qr"><img src="${src}" alt="QR"></div><div class="id-qr-label">GATE SCAN</div>`;
 }
-function idRows(){ return masterRowsFor($("idClassSelect").value); }
+function idRows(){ return promotedRowsFor($("idClassSelect").value); }
 function idCurrentRow(){ return idRows()[Number($("idStudentSelect").value || 0)] || null; }
 function buildIdCardHTML(r, vals){
-  const photo = masterPhotos[norm(r["class"]) + "|" + r["roll"]] || "";
+  const photo = idPhotoFor(r);
   const v = vals || {};
   const name = (v.name || englishOnly(r["name"])).toUpperCase();
   const father = v.father !== undefined ? v.father : englishOnly(r["father's name"] || r["father"] || "");
@@ -995,7 +1042,9 @@ function idFormVals(){ return { name:$("idName").value, father:$("idFather").val
 function idPreviewRender(){ const r = idCurrentRow(); $("idPreview").innerHTML = r ? buildIdCardHTML(r, idFormVals()) : ""; }
 function idFillStudents(){
   const rows = idRows();
-  $("idStudentSelect").innerHTML = rows.map((r,i) => `<option value="${i}">Roll ${escHtml(r["roll"])} - ${escHtml(englishOnly(r["name"]))}</option>`).join("");
+  $("idStudentSelect").innerHTML = rows.length
+    ? rows.map((r,i) => `<option value="${i}">Roll ${escHtml(r["roll"])} - ${escHtml(englishOnly(r["name"]))}</option>`).join("")
+    : `<option value="">এই ক্লাসে এখনো ছাত্র নাই</option>`;
   idPrefill();
 }
 function idPrefill(){
@@ -1019,9 +1068,8 @@ function masterInit(){
   masterShowSection(masterCurrentTab || "summary", false);
   if(!allRows.length){
     // অফলাইন: cache করা ছাত্র তালিকা থেকে গেট হাজিরার ক্লাস বসানো
-    const cached = (typeof gateStudents === "function") ? gateStudents() : [];
-    const classes = [...new Set(cached.map(r => r["class"]).filter(Boolean))];
-    if(classes.length && $("gateClassSelect")) $("gateClassSelect").innerHTML = classes.map(c => `<option value="${c}">${classDisplay(c)}</option>`).join("");
+    populatePromotedClasses($("gateClassSelect"));
+    populatePromotedClasses($("idClassSelect"));
     const sum = $("masterSummary");
     if(sum && !sum.innerHTML) sum.innerHTML = "<p class='status-msg'>নেট নাই — ছাত্র তালিকা cache থেকে আসছে। গেট স্ক্যানার হাজিরা চলবে, বাকি কাজ নেট পেলে হবে।</p>";
     if(typeof gateReportRender === "function") gateReportRender();
@@ -1029,8 +1077,8 @@ function masterInit(){
   }
   populateClasses($("masterClassSelect"), true);
   if($("masterMarkClassSelect")){ populateClasses($("masterMarkClassSelect"), true); $("masterMarkClassSelect").value = $("masterClassSelect").value; }
-  populateClasses($("idClassSelect"), false);
-  if($("gateClassSelect")) populateClasses($("gateClassSelect"), false);
+  populatePromotedClasses($("idClassSelect"));
+  populatePromotedClasses($("gateClassSelect"));
   gateCacheStudents();
   masterSummaryRender(); masterFillStudents(); idFillStudents(); masterPublishText();
   const rows = classFiveRows();
@@ -1101,6 +1149,7 @@ $("idPrintSingleBtn").addEventListener("click", () => {
 });
 $("idPrintAllBtn").addEventListener("click", () => {
   const rows = idRows(); const cur = idCurrentRow(); const vals = idFormVals();
+  if(!rows.length){ idPhotoStatus("এই ক্লাসে এখনো ছাত্র নাই, ID card print হবে না।"); return; }
   masterPrintHTML(`<div class="id-grid">${rows.map(r => buildIdCardHTML(r, r === cur ? vals : { session: vals.session })).join("")}</div>`, false);
 });
 if(isAdminSession()){ $("masterLogin").classList.add("hidden"); $("masterControls").classList.remove("hidden"); }
@@ -1208,15 +1257,24 @@ function gateTimeText(ts){
   return h + ":" + String(d.getMinutes()).padStart(2, "0") + " " + ap;
 }
 function gateStudents(){
-  if(allRows && allRows.length) return allRows;
-  try{ return JSON.parse(localStorage.getItem("sotota_gate_students") || "[]"); }catch(e){ return []; }
+  if(allRows && allRows.length) return promotedRows();
+  try{
+    const cached = JSON.parse(localStorage.getItem("sotota_gate_students") || "[]");
+    if(!cached.length || cached.some(r => r["_promoted"])) return cached;
+    // পুরনো (v147) cache: class promoted করে নেওয়া, roll আগেরটাই (নেট পেলেই ঠিক cache হবে)
+    return cached.filter(r => PROMOTION_MAP[canonicalClass(r["class"])]).map(r => Object.assign({}, r, {
+      "class": PROMOTION_MAP[canonicalClass(r["class"])],
+      "_oldClass": canonicalClass(r["class"]), "_oldClassRaw": r["class"], "_oldRoll": r["roll"], "_promoted": true
+    }));
+  }catch(e){ return []; }
 }
 function gateCacheStudents(){
   if(!allRows || !allRows.length) return;
   try{
-    const slim = allRows.map(r => ({
+    const slim = promotedRows().map(r => ({
       "class": r["class"], "roll": r["roll"], "name": r["name"], "dob": r["dob"] || "",
-      "father's name": r["father's name"] || "", "mother's name": r["mother's name"] || ""
+      "father's name": r["father's name"] || "", "mother's name": r["mother's name"] || "",
+      "_oldClass": r["_oldClass"], "_oldClassRaw": r["_oldClassRaw"], "_oldRoll": r["_oldRoll"], "_promoted": true
     }));
     localStorage.setItem("sotota_gate_students", JSON.stringify(slim));
   }catch(e){}
@@ -1293,7 +1351,7 @@ async function gateRecordSave(key, rec){
 }
 function gateShowResult(r, rec, state){
   const box = $("gateResult"); if(!box) return;
-  const photo = masterPhotos[norm(r["class"]) + "|" + r["roll"]] || "";
+  const photo = idPhotoFor(r);
   const birthday = gateIsBirthday(r["dob"]);
   box.className = "gate-result" + (state === "dup" ? " dup" : "");
   box.innerHTML =
@@ -1449,8 +1507,7 @@ window.addEventListener("offline", gateSyncStatusRender);
 
 function gateReportData(date){
   const students = gateStudents();
-  const classes = [...new Set(students.map(r => norm(r["class"])).filter(Boolean))];
-  return classes.map(cls => {
+  return PROMOTED_CLASSES.map(cls => {
     const rows = students.filter(r => norm(r["class"]) === cls);
     const present = rows
       .map(r => gateRecords[date + "|" + cls + "|" + String(r["roll"]).trim()])
@@ -1484,7 +1541,7 @@ function gateCsvDownload(){
   const students = gateStudents();
   const lines = [["Date", "Class", "Roll", "Name", "Status", "Time", "Gol Dag", "Missing"]];
   students.slice()
-    .sort((a, b) => norm(a["class"]).localeCompare(norm(b["class"])) || (parseInt(a["roll"]) || 999) - (parseInt(b["roll"]) || 999))
+    .sort((a, b) => PROMOTED_CLASSES.indexOf(norm(a["class"])) - PROMOTED_CLASSES.indexOf(norm(b["class"])) || (parseInt(a["roll"]) || 999) - (parseInt(b["roll"]) || 999))
     .forEach(r => {
       const rec = gateRecords[date + "|" + norm(r["class"]) + "|" + String(r["roll"]).trim()];
       const missing = (rec && rec.missing) || [];
@@ -1498,7 +1555,7 @@ function gateCsvDownload(){
 }
 if($("gateStartBtn")){
   $("gateDateInput").value = gateToday();
-  if($("gateClassSelect") && allRows.length) populateClasses($("gateClassSelect"), false);
+  populatePromotedClasses($("gateClassSelect"));
   gateRecordsLoad();
   gateSyncStatusRender();
   if($("gateResult")) $("gateResult").addEventListener("click", e => {
